@@ -1,0 +1,693 @@
+/* ==========================================================================
+   PennyWise — Shared UI Runtime
+   Progressive enhancement layer. Every function is opt-in and guarded so it
+   never interferes with the existing per-page scripts.
+   Exposed as a global `PW` namespace (no modules, so file:// still works).
+   ========================================================================== */
+(function (global) {
+  "use strict";
+
+  var PW = global.PW || {};
+  global.PW = PW;
+
+  /* ------------------------------------------------------------------
+     Utilities
+     ------------------------------------------------------------------ */
+  PW.qs = function (sel, root) {
+    return (root || document).querySelector(sel);
+  };
+
+  PW.qsa = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+
+  PW.ready = function (fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn, { once: true });
+    } else {
+      fn();
+    }
+  };
+
+  PW.escapeHtml = function (value) {
+    var entities = {
+      "\u0026": "\u0026amp;",
+      "\u003C": "\u003Clt;",
+      "\u003E": "\u003Egt;",
+      "\u0022": "\u0022quot;",
+      "\u0027": "\u0027#039;",
+    };
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return entities[ch];
+    });
+  };
+
+  PW.formatINR = function (value, decimals) {
+    var n = Number(value);
+    if (!isFinite(n)) n = 0;
+    var opts = {
+      minimumFractionDigits: decimals == null ? 2 : decimals,
+      maximumFractionDigits: decimals == null ? 2 : decimals,
+    };
+    return "₹" + n.toLocaleString("en-IN", opts);
+  };
+
+  PW.formatNumber = function (value, decimals) {
+    var n = Number(value);
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString("en-IN", {
+      minimumFractionDigits: decimals || 0,
+      maximumFractionDigits: decimals == null ? 0 : decimals,
+    });
+  };
+
+  var ICONS = {
+    success: "fa-circle-check",
+    error: "fa-circle-exclamation",
+    warning: "fa-triangle-exclamation",
+    info: "fa-circle-info",
+  };
+
+  /* ------------------------------------------------------------------
+     Toast notifications
+     Non-blocking replacement for alert() used across the app.
+     ------------------------------------------------------------------ */
+  PW.getToastRegion = function () {
+    var region = document.querySelector(".pw-toast-region");
+    if (!region) {
+      region = document.createElement("div");
+      region.className = "pw-toast-region";
+      region.setAttribute("role", "region");
+      region.setAttribute("aria-label", "Notifications");
+      region.setAttribute("aria-live", "polite");
+      document.body.appendChild(region);
+    }
+    return region;
+  };
+
+  /**
+   * @param {string} message
+   * @param {"success"|"error"|"warning"|"info"} [type]
+   * @param {number} [duration] ms before auto-dismiss (0 = sticky)
+   */
+  PW.toast = function (message, type, duration) {
+    type = type || "info";
+    duration = duration == null ? 3600 : duration;
+
+    var region = PW.getToastRegion();
+    var toast = document.createElement("div");
+    toast.className = "pw-toast is-" + type;
+    toast.setAttribute("role", type === "error" ? "alert" : "status");
+
+    var icon = document.createElement("i");
+    icon.className = "fas " + (ICONS[type] || ICONS.info);
+    icon.setAttribute("aria-hidden", "true");
+
+    var body = document.createElement("div");
+    body.className = "pw-toast-body";
+    body.textContent = message;
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "pw-toast-close";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.innerHTML = "&times;";
+
+    toast.appendChild(icon);
+    toast.appendChild(body);
+    toast.appendChild(close);
+    region.appendChild(toast);
+
+    function dismiss() {
+      if (!toast.parentNode) return;
+      toast.classList.add("is-leaving");
+      window.setTimeout(function () {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 260);
+    }
+
+    close.addEventListener("click", dismiss);
+
+    if (duration > 0) {
+      window.setTimeout(dismiss, duration);
+    }
+
+    return dismiss;
+  };
+
+  PW.toastSuccess = function (m, d) { return PW.toast(m, "success", d); };
+  PW.toastError = function (m, d) { return PW.toast(m, "error", d == null ? 5200 : d); };
+  PW.toastWarning = function (m, d) { return PW.toast(m, "warning", d); };
+  PW.toastInfo = function (m, d) { return PW.toast(m, "info", d); };
+
+  /* ------------------------------------------------------------------
+     Navbar accessibility enhancement
+     Syncs ARIA state with the EXISTING toggle logic (which lives in each
+     page's inline script). A MutationObserver is used so we never attach
+     a second click handler and accidentally double-toggle the menus.
+     ------------------------------------------------------------------ */
+  PW.enhanceNavbar = function () {
+    var plusButton = document.querySelector(".plus-button");
+    var profileDropdown = document.querySelector(".profile-dropdown");
+    var profileTrigger = document.querySelector(".profile-pic-container");
+
+    if (plusButton) {
+      if (!plusButton.id) plusButton.id = "pwPlusButton";
+      plusButton.setAttribute("role", "button");
+      plusButton.setAttribute("tabindex", "0");
+      plusButton.setAttribute("aria-haspopup", "true");
+      plusButton.setAttribute("aria-expanded", "false");
+      plusButton.setAttribute("aria-controls", "pwPlusMenu");
+
+      var plusMenu = plusButton.querySelector(".dropdown-menu");
+      if (plusMenu) {
+        if (!plusMenu.id) plusMenu.id = "pwPlusMenu";
+        plusMenu.setAttribute("role", "menu");
+        PW.qsa("a", plusMenu).forEach(function (a) { a.setAttribute("role", "menuitem"); });
+      }
+
+      // Keyboard activation (Enter / Space) — delegates to the existing click handler
+      plusButton.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          plusButton.click();
+        }
+      });
+
+      observeExpanded(plusButton);
+    }
+
+    if (profileDropdown) {
+      if (!profileDropdown.id) profileDropdown.id = "pwProfileDropdown";
+      profileDropdown.setAttribute("aria-haspopup", "true");
+
+      var profileMenu = profileDropdown.querySelector(".profile-menu");
+      if (profileMenu) {
+        if (!profileMenu.id) profileMenu.id = "pwProfileMenu";
+        profileMenu.setAttribute("role", "menu");
+        PW.qsa("a", profileMenu).forEach(function (a) { a.setAttribute("role", "menuitem"); });
+      }
+
+      if (profileTrigger) {
+        profileTrigger.setAttribute("role", "button");
+        profileTrigger.setAttribute("tabindex", "0");
+        profileTrigger.setAttribute("aria-haspopup", "true");
+        profileTrigger.setAttribute("aria-expanded", "false");
+        profileTrigger.setAttribute("aria-controls", profileMenu ? profileMenu.id : "");
+
+        profileTrigger.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            profileTrigger.click();
+          }
+        });
+
+        observeExpanded(profileDropdown, profileTrigger);
+      }
+    }
+
+    // Escape closes any open menu
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var open = document.querySelector(".plus-button.active, .profile-dropdown.active");
+      if (!open) return;
+      if (open.classList.contains("plus-button")) {
+        open.classList.remove("active");
+      } else {
+        open.classList.remove("active");
+      }
+      var trigger = open.querySelector(".profile-pic-container") || open;
+      if (trigger && typeof trigger.focus === "function") trigger.focus();
+    });
+  };
+
+  function observeExpanded(container, trigger) {
+    var target = trigger || container;
+    var sync = function () {
+      target.setAttribute("aria-expanded", container.classList.contains("active") ? "true" : "false");
+    };
+    sync();
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(sync).observe(container, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Mark the current page in the navigation
+     ------------------------------------------------------------------ */
+  PW.markCurrentNav = function () {
+    var path = window.location.pathname.split("/").pop() || "dashboard.html";
+    PW.qsa(".navbar a[href]").forEach(function (a) {
+      var href = a.getAttribute("href");
+      if (!href) return;
+      var target = href.split("/").pop().split("?")[0];
+      var current = target.toLowerCase() === path.toLowerCase();
+      // "Home" maps to dashboard
+      if (!current && target.toLowerCase() === "dashboard.html" && path.toLowerCase() === "index.html") {
+        current = true;
+      }
+      if (current) a.setAttribute("aria-current", "page");
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Password visibility toggle
+     ------------------------------------------------------------------ */
+  PW.enhancePasswordFields = function (root) {
+    PW.qsa(".pw-password", root || document).forEach(function (wrap) {
+      if (wrap.dataset.pwEnhanced === "1") return;
+      wrap.dataset.pwEnhanced = "1";
+
+      var input = wrap.querySelector("input");
+      if (!input) return;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pw-password-toggle";
+      btn.setAttribute("aria-label", "Show password");
+      btn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
+
+      btn.addEventListener("click", function () {
+        var showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        btn.innerHTML = showing
+          ? '<i class="fas fa-eye" aria-hidden="true"></i>'
+          : '<i class="fas fa-eye-slash" aria-hidden="true"></i>';
+        input.focus();
+      });
+
+      wrap.appendChild(btn);
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Inline form validation
+     Usage: attach via data attributes on inputs.
+       data-pw-required
+       data-pw-type="number|email|text"
+       data-pw-min / data-pw-max
+       data-pw-message
+     ------------------------------------------------------------------ */
+  PW.enhanceForms = function (root) {
+    PW.qsa("form", root || document).forEach(function (form) {
+      if (form.dataset.pwEnhanced === "1") return;
+      form.dataset.pwEnhanced = "1";
+
+      var controls = PW.qsa("input, select, textarea", form).filter(function (el) {
+        return el.type !== "hidden" && !el.disabled;
+      });
+
+      controls.forEach(function (control) {
+        if (!control.dataset.pwMessage && control.hasAttribute("required")) {
+          control.dataset.pwMessage = control.getAttribute("data-pw-label")
+            ? control.getAttribute("data-pw-label") + " is required."
+            : "This field is required.";
+        }
+
+        var target = control.closest(".pw-field") || control.parentElement;
+        if (target && !target.classList.contains("pw-field")) {
+          target.classList.add("pw-field");
+        }
+
+        if (control.dataset.pwMessage && target && !target.querySelector(".pw-error-text")) {
+          var err = document.createElement("span");
+          err.className = "pw-error-text";
+          err.id = (control.id || "") + "-error";
+          if (control.id) control.setAttribute("aria-describedby", err.id);
+          target.appendChild(err);
+        }
+      });
+
+      form.addEventListener(
+        "blur",
+        function (e) {
+          if (e.target.matches("input, select, textarea")) PW.validateControl(e.target);
+        },
+        true
+      );
+
+      form.addEventListener(
+        "input",
+        function (e) {
+          if (e.target.matches("input, select, textarea")) {
+            var t = e.target.closest(".pw-field");
+            if (t && t.classList.contains("has-error")) PW.validateControl(e.target);
+          }
+        },
+        true
+      );
+
+      form.addEventListener("submit", function (e) {
+        var invalid = null;
+        controls.forEach(function (control) {
+          if (!PW.validateControl(control)) invalid = invalid || control;
+        });
+        if (invalid) {
+          e.preventDefault();
+          e.stopPropagation();
+          invalid.focus();
+          invalid.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      });
+    });
+  };
+
+  PW.validateControl = function (control) {
+    if (!control || control.type === "hidden" || control.disabled) return true;
+
+    var wrap = control.closest(".pw-field") || control.parentElement;
+    var errEl = wrap ? wrap.querySelector(".pw-error-text") : null;
+    var value = (control.value || "").trim();
+    var message = "";
+
+    var required = control.hasAttribute("required") || control.dataset.pwRequired === "true";
+    if (required && !value) {
+      message = control.dataset.pwMessage || "This field is required.";
+    }
+
+    if (!message && value) {
+      var type = control.dataset.pwType || control.type;
+      if (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        message = "Enter a valid email address.";
+      } else if (type === "number" || control.type === "number") {
+        var num = Number(value);
+        if (!isFinite(num)) {
+          message = "Enter a valid number.";
+        } else if (control.dataset.pwMin !== undefined && num < Number(control.dataset.pwMin)) {
+          message = control.dataset.pwMinMessage || "Value must be at least " + control.dataset.pwMin + ".";
+        } else if (control.dataset.pwMax !== undefined && num > Number(control.dataset.pwMax)) {
+          message = control.dataset.pwMaxMessage || "Value must be " + control.dataset.pwMax + " or less.";
+        }
+      }
+    }
+
+    if (wrap) {
+      wrap.classList.toggle("has-error", !!message);
+      wrap.classList.toggle("has-success", !message && value);
+    }
+    control.classList.toggle("is-invalid", !!message);
+    control.classList.toggle("is-valid", !message && !!value);
+    control.setAttribute("aria-invalid", message ? "true" : "false");
+    if (errEl) errEl.textContent = message;
+
+    return !message;
+  };
+
+  /* ------------------------------------------------------------------
+     Button loading state
+     ------------------------------------------------------------------ */
+  PW.setLoading = function (button, loading, labelWhenDone) {
+    if (!button) return;
+    if (loading) {
+      button.dataset.pwOriginalText = button.dataset.pwOriginalText || button.innerHTML;
+      button.classList.add("is-loading");
+      button.setAttribute("aria-busy", "true");
+      button.disabled = true;
+    } else {
+      button.classList.remove("is-loading");
+      button.removeAttribute("aria-busy");
+      button.disabled = false;
+      if (labelWhenDone && button.dataset.pwOriginalText) {
+        button.innerHTML = labelWhenDone;
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------------
+     Accessible modal controller
+     Adds focus trapping, Escape-to-close and focus restoration to any
+     element styled as .pw-modal / .modal that contains .pw-modal-content
+     or .modal-content.
+     ------------------------------------------------------------------ */
+  PW.enhanceModals = function (root) {
+    PW.qsa(".pw-modal, .modal", root || document).forEach(function (modal) {
+      if (modal.dataset.pwEnhanced === "1") return;
+      modal.dataset.pwEnhanced = "1";
+
+      var panel = modal.querySelector(".pw-modal-content, .modal-content");
+      var lastFocused = null;
+
+      function visible() {
+        var style = window.getComputedStyle(modal);
+        var shown =
+          style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0";
+        return shown || modal.classList.contains("is-open");
+      }
+
+      function focusables() {
+        if (!panel) return [];
+        return PW.qsa(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          panel
+        ).filter(function (el) {
+          var style = window.getComputedStyle(el);
+          return style.display !== "none" && style.visibility !== "hidden";
+        });
+      }
+
+      function onKeydown(e) {
+        if (e.key === "Escape" && visible()) {
+          var closeBtn = modal.querySelector(".pw-modal-close, .close-btn");
+          if (closeBtn) {
+            closeBtn.click();
+          }
+          e.stopPropagation();
+          return;
+        }
+        if (e.key !== "Tab" || !visible()) return;
+
+        var items = focusables();
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+
+      document.addEventListener("keydown", onKeydown, true);
+
+      // Watch for open/close to manage focus
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(function () {
+          if (visible()) {
+            lastFocused = document.activeElement;
+            window.setTimeout(function () {
+              var items = focusables();
+              (items[0] || panel).focus();
+            }, 30);
+          } else if (lastFocused && typeof lastFocused.focus === "function") {
+            lastFocused.focus();
+            lastFocused = null;
+          }
+        }).observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Accessible confirmation dialog
+     Promise-based replacement for window.confirm(). Focus is trapped,
+     Escape cancels, and focus returns to the trigger on close.
+     ------------------------------------------------------------------ */
+  PW.confirm = function (message, options) {
+    options = options || {};
+    var title = options.title || "Please confirm";
+    var confirmLabel = options.confirmLabel || "Confirm";
+    var cancelLabel = options.cancelLabel || "Cancel";
+    var variant = options.variant === "primary" ? "btn-primary" : "btn-danger";
+
+    return new Promise(function (resolve) {
+      var overlay = document.createElement("div");
+      overlay.className = "pw-modal";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "pwConfirmTitle");
+      overlay.setAttribute("aria-describedby", "pwConfirmMessage");
+
+      var content = document.createElement("div");
+      content.className = "pw-modal-content";
+
+      var header = document.createElement("div");
+      header.className = "pw-modal-header";
+      var heading = document.createElement("h2");
+      heading.className = "pw-modal-title";
+      heading.id = "pwConfirmTitle";
+      heading.textContent = title;
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "pw-modal-close";
+      closeBtn.setAttribute("aria-label", "Close dialog");
+      closeBtn.innerHTML = "&times;";
+      header.appendChild(heading);
+      header.appendChild(closeBtn);
+
+      var body = document.createElement("div");
+      body.className = "pw-modal-body";
+      var text = document.createElement("p");
+      text.id = "pwConfirmMessage";
+      text.style.margin = "0";
+      text.textContent = message;
+      body.appendChild(text);
+
+      var footer = document.createElement("div");
+      footer.className = "pw-modal-footer";
+      var cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn btn-outline";
+      cancelBtn.textContent = cancelLabel;
+      var okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "btn " + variant;
+      okBtn.textContent = confirmLabel;
+      footer.appendChild(cancelBtn);
+      footer.appendChild(okBtn);
+
+      content.appendChild(header);
+      content.appendChild(body);
+      content.appendChild(footer);
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
+
+      var lastFocused = document.activeElement;
+
+      function closeDialog(result) {
+        overlay.classList.remove("is-open");
+        document.removeEventListener("keydown", onKeydown, true);
+        window.setTimeout(function () {
+          if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+          if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+          resolve(result);
+        }, 180);
+      }
+
+      function onKeydown(e) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeDialog(false);
+          return;
+        }
+        if (e.key !== "Tab") return;
+        var items = PW.qsa(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          content
+        ).filter(function (el) {
+          return el.offsetParent !== null;
+        });
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+
+      closeBtn.addEventListener("click", function () { closeDialog(false); });
+      cancelBtn.addEventListener("click", function () { closeDialog(false); });
+      okBtn.addEventListener("click", function () { closeDialog(true); });
+      overlay.addEventListener("click", function (e) {
+        if (e.target === overlay) closeDialog(false);
+      });
+      document.addEventListener("keydown", onKeydown, true);
+
+      window.requestAnimationFrame(function () {
+        overlay.classList.add("is-open");
+        okBtn.focus();
+      });
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Number count-up animation
+     ------------------------------------------------------------------ */
+  PW.countUp = function (element, to, options) {
+    if (!element) return;
+    options = options || {};
+    var duration = options.duration || 900;
+    var decimals = options.decimals == null ? 0 : options.decimals;
+    var prefix = options.prefix || "";
+    var suffix = options.suffix || "";
+    var from = Number(options.from || 0);
+    var target = Number(to);
+    if (!isFinite(target)) target = 0;
+
+    var reduced = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
+
+    if (reduced) {
+      element.textContent = prefix + target.toFixed(decimals) + suffix;
+      return;
+    }
+
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var progress = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var value = from + (target - from) * eased;
+      element.textContent = prefix + value.toFixed(decimals) + suffix;
+      if (progress < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+  };
+
+  /* ------------------------------------------------------------------
+     Scroll-reveal for cards (subtle, respects reduced motion)
+     ------------------------------------------------------------------ */
+  PW.observeReveal = function (selector) {
+    var elements = PW.qsa(selector || ".pw-reveal");
+    if (!elements.length) return;
+
+    var reduced = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
+
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      elements.forEach(function (el) { el.classList.add("pw-revealed"); });
+      return;
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("pw-revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    elements.forEach(function (el) {
+      el.classList.add("pw-reveal-init");
+      io.observe(el);
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Bootstrap — run all safe enhancements
+     ------------------------------------------------------------------ */
+  PW.ready(function () {
+    PW.enhanceNavbar();
+    PW.markCurrentNav();
+    PW.enhancePasswordFields();
+    PW.enhanceForms();
+    PW.enhanceModals();
+  });
+})(window);

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review your monthly spending, compare it with last month, and get personalised saving suggestions.">
+  <title>Monthly Review | PennyWise</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <style>
+    /* ==========================================================================
+       MONTHLY REVIEW — page-specific styles.
+       Shared navbar / footer / button / card primitives live in components.css.
+       ========================================================================== */
+    body {
+      margin: 0;
+      background-color: var(--surface-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: var(--leading-relaxed);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-10) var(--space-5);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      color: var(--color-primary);
+      text-align: center;
+      margin-bottom: var(--space-10);
+      position: relative;
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-tight);
+      animation: pw-slide-up var(--transition-slow) both;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30%;
+      height: 3px;
+      background: linear-gradient(to right, var(--color-primary), transparent);
+      border-radius: 3px;
+    }
+
+    h2 {
+      font-size: var(--text-xl);
+      color: var(--color-primary);
+      margin-top: 0;
+      position: relative;
+      padding-bottom: var(--space-3);
+      font-weight: var(--font-semibold);
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60px;
+      height: 2px;
+      background: var(--color-primary);
+    }
+
+    /* ---------- Header controls ---------- */
+    .header-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-8);
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .month-selector {
+      display: flex;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    .month-selector button {
+      background: var(--color-primary);
+      color: #ffffff;
+      border: none;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: var(--font-medium);
+      font-size: var(--text-sm);
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 40px;
+    }
+
+    .month-selector button:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-primary-sm);
+    }
+
+    .month-selector button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .month-selector h3 {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--color-primary);
+      margin: 0;
+      min-width: 150px;
+      text-align: center;
+      font-weight: var(--font-semibold);
+    }
+
+    /* ---------- Comparison teaser ---------- */
+    .comparison-text {
+      font-size: var(--text-base);
+      font-weight: var(--font-medium);
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .positive { background-color: var(--color-success-soft); color: var(--color-success-text); }
+    .negative { background-color: var(--color-error-soft); color: var(--color-error-text); }
+    .neutral { background-color: var(--surface-sunken); color: var(--text-secondary); }
+
+    .comparison-text .highlight {
+      font-weight: var(--font-bold);
+    }
+
+    /* ---------- Stats ---------- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-5);
+      margin-bottom: var(--space-8);
+    }
+
+    .stat-box {
+      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      text-align: center;
+      border: 1px solid var(--border-primary);
+      box-shadow: var(--shadow-md);
+      transition: transform var(--transition-base), box-shadow var(--transition-base);
+      animation: pw-slide-up var(--transition-base) both;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-box .value {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: var(--font-bold);
+      color: var(--text-primary);
+      margin-bottom: var(--space-1);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-box:nth-child(1) .value { color: var(--color-error-text); }
+    .stat-box:nth-child(2) .value { color: var(--color-success-text); }
+
+    .stat-box .label {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-weight: var(--font-light);
+    }
+
+    /* ---------- Insights ---------- */
+    .insights-card {
+      background: linear-gradient(135deg, var(--surface-card) 0%, #17170a 100%);
+      border: 1px solid var(--color-primary);
+      padding: var(--space-8);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      animation: pw-slide-up var(--transition-slow) 120ms both;
+    }
+
+    .insights-card h3 {
+      color: var(--color-primary);
+      font-size: var(--text-xl);
+      margin-top: 0;
+      margin-bottom: var(--space-5);
+      border-bottom: 1px dashed var(--border-medium);
+      padding-bottom: var(--space-3);
+      font-weight: var(--font-semibold);
+    }
+
+    .insights-card .highlight {
+      color: var(--text-strong);
+      font-weight: var(--font-semibold);
+      font-size: var(--text-lg);
+    }
+
+    .insights-card p {
+      color: var(--text-secondary);
+      font-size: var(--text-base);
+      line-height: var(--leading-relaxed);
+    }
+
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+      margin-top: var(--space-6);
+    }
+
+    .suggestion-box {
+      background: var(--surface-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      border-left: 4px solid var(--color-primary);
+      transition: background var(--transition-base), transform var(--transition-base);
+    }
+
+    .suggestion-box:hover {
+      background: var(--surface-elevated);
+      transform: translateY(-3px);
+    }
+
+    .suggestion-box h4 {
+      color: var(--color-primary);
+      font-size: var(--text-lg);
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: var(--font-semibold);
+    }
+
+    .suggestion-box p {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      margin-bottom: 0;
+    }
+
+    .suggestion-box p strong {
+      color: var(--text-secondary);
+      font-weight: var(--font-semibold);
+    }
+
+    /* ---------- No data state ---------- */
+    .no-data-banner {
+      display: none;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-warning-soft);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      color: var(--color-gold-text);
+      font-size: var(--text-base);
+      margin-bottom: var(--space-6);
+    }
+
+    .no-data-banner.is-visible {
+      display: flex;
+    }
+
+    .no-data-banner i {
+      font-size: var(--text-lg);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 992px) {
+      .stats-grid, .suggestions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: var(--space-6) var(--space-4);
+      }
+
+      .header-controls {
+        flex-direction: column;
+        gap: var(--space-4);
+        align-items: flex-start;
+      }
+
+      .month-selector {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .month-selector h3 {
+        min-width: 0;
+        font-size: var(--text-lg);
+      }
+
+      .insights-card {
+        padding: var(--space-5);
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" aria-label="Primary">
+    <div>
+      <a href="dashboard.html" aria-label="PennyWise home">
+        <img src="logo.png" alt="PennyWise logo">
+      </a>
+    </div>
+    <div class="navbar-links">
+      <div class="plus-button" title="Add a goal">
+        +
+        <div class="dropdown-menu">
+          <a href="wish.html">My Wish</a>
+          <a href="aspiration.html">My Aspiration</a>
+        </div>
+      </div>
+      <a href="dashboard.html">Home</a>
+      <a href="BudgetTrack.html">Track</a>
+      <a href="recharge.html">Recharge</a>
+      <a href="About.html">About Us</a>
+      <div class="profile-dropdown">
+        <div class="profile-pic-container">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
+        </div>
+        <div class="profile-menu">
+          <a href="pf.html">Profile</a>
+          <a href="Login.html" id="logoutLink">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="main-content">
+    <h1 id="page-title">Your Monthly Financial Review</h1>
+
+    <div class="header-controls">
+      <div class="month-selector">
+        <button id="prev-month-btn" type="button" aria-label="Show previous month">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Previous
+        </button>
+        <h3 id="current-month-display" aria-live="polite">Current Month</h3>
+        <button id="next-month-btn" type="button" aria-label="Show next month">
+          Next <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="quick-status" class="comparison-text neutral" role="status" aria-live="polite">
+        <i class="fas fa-sync-alt" aria-hidden="true"></i> Loading data...
+      </div>
+    </div>
+
+    <div class="no-data-banner" id="no-data-banner">
+      <i class="fas fa-circle-info" aria-hidden="true"></i>
+      <span>No summary data found for this month. Set up your budget and record expenses on the
+        <a href="BudgetTrack.html">Track</a> page to unlock insights.</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div id="total-expense" class="value">₹0.00</div>
+        <div class="label">Total Spent</div>
+      </div>
+      <div class="stat-box">
+        <div id="total-income" class="value">₹0.00</div>
+        <div class="label">Total Income</div>
+      </div>
+      <div class="stat-box">
+        <div id="net-flow" class="value">₹0.00</div>
+        <div class="label">Net Flow (Savings)</div>
+      </div>
+      <div class="stat-box">
+        <div id="budget-variance" class="value">₹0.00</div>
+        <div class="label">Total Variance (Over/Under)</div>
+      </div>
+    </div>
+
+    <div class="insights-card">
+      <h3><i class="fas fa-bullseye" aria-hidden="true"></i> Key Insights for <span id="insight-month-title">This Month</span></h3>
+
+      <p id="primary-category-insight">
+        Your primary area of focus this month was the <span class="highlight" id="primary-category-value">---</span> category.
+      </p>
+
+      <div class="suggestions-grid">
+        <div class="suggestion-box">
+          <h4><i class="fas fa-chart-line" aria-hidden="true"></i> Spending Trend</h4>
+          <p id="suggestion-1">---</p>
+        </div>
+        <div class="suggestion-box">
+          <h4><i class="fas fa-lightbulb" aria-hidden="true"></i> Optimization Tip</h4>
+          <p id="suggestion-2">---</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About PennyWise</h3>
+        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="dashboard.html">Home</a></li>
+          <li><a href="BudgetTrack.html">Track Budget</a></li>
+          <li><a href="recharge.html">Recharge</a></li>
+          <li><a href="About.html">About Us</a></li>
+          <li><a href="Login.html">Login/Signup</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact Us</h3>
+        <ul>
+          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Newsletter</h3>
+        <p>Subscribe to our newsletter for financial tips and updates.</p>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="Your email" required
+                   data-pw-type="email" data-pw-message="Enter a valid email address.">
+          </div>
+          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/pw-ui.js"></script>
+
+  <script>
+    // Supabase Configuration
+    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let userId = null;
+    let currentMonth = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
+
+    // Helper to format currency
+    function formatINR(v) {
+        if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return '₹0.00';
+        return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Builds a local YYYY-MM-01 string without any UTC/timezone shifting.
+    function monthKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`;
+    }
+
+    /**
+     * Aggregates live data, persists it to MonthlySummaries, and then loads the data.
+     * This ensures the MonthlySummaries table is up-to-date for the month being viewed.
+     */
+    async function aggregateAndPersistSummary(monthToFetch) {
+      // 1. Set Loading State and Check Auth
+      const compEl = document.getElementById('quick-status');
+      compEl.classList.remove('positive', 'negative', 'neutral');
+      compEl.classList.add('neutral');
+      compEl.innerHTML = '<i class="fas fa-sync-alt" aria-hidden="true"></i> Calculating insights...';
+
+      if (!userId) {
+        updateUIWithNoData();
+        return;
+      }
+
+      const monthTitle = monthToFetch.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('current-month-display').textContent = monthTitle;
+      document.getElementById('insight-month-title').textContent = monthTitle;
+
+      const monthYearString = monthKey(monthToFetch);
+
+      // --- AGGREGATION LOGIC (Reads from other tables) ---
+
+      // A. Fetch Income from Profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('salary')
+        .eq('id', userId)
+        .single();
+      const totalIncome = parseFloat(profile?.salary) || 0;
+
+      // B. Fetch Budget Data (Current month's spending)
+      const { data: budgets, error: budgetError } = await supabase
+          .from('budgets')
+          .select('category, amount, spent')
+          .eq('user_id', userId);
+
+      if (budgetError) {
+          console.error("Error fetching budgets. Check RLS or Network:", budgetError.message);
+          updateUIWithNoData();
+          return;
+      }
+
+      let totalSpent = 0;
+      let totalBudgeted = 0;
+      let totalVariance = 0;
+      let maxOverspentAmount = 0;
+      let worstCategory = 'N/A';
+
+      const expenseBudgets = (budgets || []).filter(function (b) {
+          return String(b.category).toLowerCase() !== 'income';
+      });
+
+      expenseBudgets.forEach(function (item) {
+          const spent = item.spent || 0;
+          const budgeted = item.amount || 0;
+          const variance = budgeted - spent;
+          const overspent = spent - budgeted;
+
+          totalSpent += spent;
+          totalBudgeted += budgeted;
+          totalVariance += variance;
+
+          if (overspent > maxOverspentAmount) {
+              maxOverspentAmount = overspent;
+              worstCategory = item.category;
+          }
+      });
+
+      const netFlow = totalIncome - totalSpent;
+
+      // C. Get Last Month's Data for Comparison
+      const lastMonthDate = new Date(monthToFetch.getFullYear(), monthToFetch.getMonth() - 1, 1);
+      const { data: lastMonthSummary } = await supabase
+        .from('MonthlySummaries')
+        .select('total_expense')
+        .eq('user_id', userId)
+        .eq('month_year', monthKey(lastMonthDate))
+        .maybeSingle();
+
+      const lastMonthExpense = lastMonthSummary?.total_expense || 0;
+
+      const comparisonPercent = lastMonthExpense > 0
+          ? ((totalSpent - lastMonthExpense) / lastMonthExpense) * 100
+          : (totalSpent > 0 ? 100 : 0); // Handle division by zero
+
+      // --- PERSISTENCE LOGIC (Writes to MonthlySummaries table) ---
+      const summaryData = {
+          user_id: userId,
+          month_year: monthYearString,
+          total_expense: totalSpent,
+          total_income: totalIncome,
+          net_flow: netFlow,
+          budget_variance: totalVariance,
+          primary_category: worstCategory,
+          max_overspent: maxOverspentAmount,
+          comparison_percent: comparisonPercent,
+          total_activities: expenseBudgets.length
+      };
+
+      const { data: persistedData, error: persistError } = await supabase
+          .from('MonthlySummaries')
+          .upsert(summaryData, { onConflict: 'user_id, month_year' })
+          .select()
+          .single();
+
+      if (persistError) {
+          console.error("Error saving summary:", persistError.message);
+          // Still update UI with calculated data even if save fails
+          updateUIWithData(summaryData);
+          return;
+      }
+
+      // 4. Update UI with the newly persisted data
+      updateUIWithData(persistedData);
+    }
+
+    // Function to update the UI with processed data and dynamic insights
+    function updateUIWithData(data) {
+      // 1. Update Stat Boxes
+      const netFlowEl = document.getElementById('net-flow');
+      const varianceEl = document.getElementById('budget-variance');
+      const netFlowAbsolute = Math.abs(data.net_flow);
+      const varianceAbsolute = Math.abs(data.budget_variance);
+
+      document.getElementById('total-expense').textContent = formatINR(data.total_expense);
+      document.getElementById('total-income').textContent = formatINR(data.total_income);
+
+      netFlowEl.textContent = formatINR(data.net_flow);
+      netFlowEl.style.color = data.net_flow >= 0 ? 'var(--color-success-text)' : 'var(--color-error-text)';
+
+      varianceEl.textContent = formatINR(varianceAbsolute);
+      varianceEl.style.color = data.budget_variance >= 0 ? 'var(--color-success-text)' : 'var(--color-error-text)';
+
+      document.getElementById('no-data-banner').classList.remove('is-visible');
+
+      // 2. Update Comparison Teaser
+      const compEl = document.getElementById('quick-status');
+      const percent = Math.abs(data.comparison_percent).toFixed(1);
+
+      compEl.classList.remove('positive', 'negative', 'neutral');
+      if (data.comparison_percent > 0) {
+        compEl.classList.add('negative');
+        compEl.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i> Expenses up <span class="highlight">' + percent + '%</span> from last month.';
+      } else if (data.comparison_percent < 0) {
+        compEl.classList.add('positive');
+        compEl.innerHTML = '<i class="fas fa-arrow-down" aria-hidden="true"></i> Expenses down <span class="highlight">' + percent + '%</span>! Great Job!';
+      } else {
+        compEl.classList.add('neutral');
+        compEl.innerHTML = 'Expenses remained consistent.';
+      }
+
+      // 3. Update Insights and Suggestions (Dynamic Content Generation)
+      const category = data.primary_category || 'General Spending';
+
+      // Insight 1: Primary Focus
+      document.getElementById('primary-category-value').textContent = category;
+      if (data.max_overspent > 1) {
+          document.getElementById('primary-category-insight').innerHTML =
+              'Your <strong>biggest challenge</strong> this month was the <span class="highlight">' +
+              PW.escapeHtml(category) + '</span> category, where you <strong>overspent by ' +
+              formatINR(data.max_overspent) + '</strong>!';
+      } else {
+          document.getElementById('primary-category-insight').innerHTML =
+              'Your largest expense was in the <span class="highlight">' +
+              PW.escapeHtml(category) + '</span> category. Maintaining control here is key to maximizing savings.';
+      }
+
+      // Suggestion 1: Spending Trend / Budget Alert
+      if (data.budget_variance < 0) {
+          document.getElementById('suggestion-1').innerHTML =
+            '<strong>Budget Breach Alert:</strong> You spent <strong>' + formatINR(varianceAbsolute) +
+            '</strong> more than your total budget this month. This trend is unsustainable!';
+      } else if (data.net_flow < 0) {
+          document.getElementById('suggestion-1').innerHTML =
+            '<strong>Negative Net Flow:</strong> Your income did not cover your total expenses. Look for non-essential spending cuts immediately.';
+      } else {
+          document.getElementById('suggestion-1').innerHTML =
+            '<strong>Savings Momentum:</strong> You successfully kept total spending <strong>' +
+            formatINR(data.budget_variance) + '</strong> below budget. Excellent discipline!';
+      }
+
+      // Suggestion 2: Optimization Tip
+      if (data.max_overspent > 5) {
+        document.getElementById('suggestion-2').innerHTML =
+          '<strong>Optimization Tip:</strong> Target <strong>' + PW.escapeHtml(category) +
+          '</strong> next month. Try to cut spending in this area by 10% to save <strong>' +
+          formatINR(data.max_overspent * 0.1) + '</strong>!';
+      } else if (data.net_flow > 0) {
+        document.getElementById('suggestion-2').innerHTML =
+          '<strong>Savings Target:</strong> Since you saved <strong>' + formatINR(netFlowAbsolute) +
+          "</strong>, consider automating a higher monthly transfer to your 'Goal Savings'.";
+      } else {
+        document.getElementById('suggestion-2').innerHTML =
+          '<strong>Immediate Action:</strong> Set a hard weekly spending cap for the next month to regain control and rebuild your buffer.';
+      }
+    }
+
+    // Function to handle no data found
+    function updateUIWithNoData() {
+        const netFlowEl = document.getElementById('net-flow');
+        const varianceEl = document.getElementById('budget-variance');
+
+        document.getElementById('total-expense').textContent = formatINR(0);
+        document.getElementById('total-income').textContent = formatINR(0);
+        netFlowEl.textContent = formatINR(0);
+        netFlowEl.style.color = 'var(--color-gold-text)';
+        varianceEl.textContent = formatINR(0);
+        varianceEl.style.color = 'var(--color-gold-text)';
+
+        document.getElementById('no-data-banner').classList.add('is-visible');
+
+        const compEl = document.getElementById('quick-status');
+        compEl.classList.remove('positive', 'negative');
+        compEl.classList.add('neutral');
+        compEl.innerHTML = '<i class="fas fa-frown-open" aria-hidden="true"></i> No summary data found.';
+
+        document.getElementById('primary-category-value').textContent = 'N/A';
+        document.getElementById('primary-category-insight').textContent =
+            'No data recorded for ' + document.getElementById('current-month-display').textContent +
+            ". Please ensure you have set up your monthly budget and recorded expenses on the 'Track' page.";
+        document.getElementById('suggestion-1').innerHTML =
+            '<strong>Action Required:</strong> Visit the <a href="BudgetTrack.html">Track</a> page now to begin recording your income and expenses.';
+        document.getElementById('suggestion-2').textContent =
+            'Setup: Ensure your profile has your salary information and you have budget targets set up.';
+    }
+
+    // --- Navigation Handlers (Month Switching) ---
+    document.getElementById('prev-month-btn').addEventListener('click', function () {
+        currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+        aggregateAndPersistSummary(currentMonth);
+    });
+
+    document.getElementById('next-month-btn').addEventListener('click', function () {
+        const nextMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+        const today = new Date();
+        if (nextMonth > today) {
+            PW.toastInfo('You cannot review a future month yet.');
+            return;
+        }
+
+        currentMonth = nextMonth;
+        aggregateAndPersistSummary(currentMonth);
+    });
+
+    // --- GLOBAL NAVIGATION SCRIPT (Handles Auth/PFP) ---
+    const initializeGlobalNavigation = async () => {
+        const profilePicEl = document.getElementById('profilePicture');
+        const plusButton = document.querySelector('.plus-button');
+        const profileDropdown = document.querySelector('.profile-dropdown');
+        const logoutLink = document.getElementById('logoutLink');
+
+        const { data: { user } } = await supabase.auth.getUser();
+
+        // 1. AUTHENTICATION CHECK & REDIRECT
+        if (!user) {
+            window.location.href = "Login.html";
+            return;
+        }
+        userId = user.id;
+
+        // 2. FETCH PROFILE DATA
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('avatar_base64')
+            .eq('id', user.id)
+            .single();
+
+        // 3. UPDATE UI (PFP)
+        if (profile && profilePicEl) {
+            if (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+                profilePicEl.src = profile.avatar_base64;
+            } else {
+                profilePicEl.src = 'PFP.png';
+            }
+        }
+
+        // 4. DROPDOWN & LOGOUT LOGIC
+        if (plusButton) {
+            plusButton.addEventListener('click', e => {
+                e.stopPropagation();
+                plusButton.classList.toggle('active');
+                profileDropdown?.classList.remove('active');
+            });
+        }
+
+        if (profileDropdown) {
+            profileDropdown.addEventListener('click', e => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('active');
+                plusButton?.classList.remove('active');
+            });
+        }
+
+        document.addEventListener('click', () => {
+            if (plusButton) plusButton.classList.remove('active');
+            if (profileDropdown) profileDropdown.classList.remove('active');
+        });
+
+        if (logoutLink) {
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = "Login.html";
+            });
+        }
+    };
+
+    // 5. SHRINK ON SCROLL (RETAINED)
+    window.addEventListener('scroll', function() {
+      var navbar = document.querySelector('.navbar');
+      if (!navbar) return;
+      if (window.scrollY > 50) {
+        navbar.classList.add('shrink');
+      } else {
+        navbar.classList.remove('shrink');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletterEmail');
+            if (!PW.validateControl(email)) return;
+            PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
+            email.value = '';
+        });
+    });
+
+    // --- INIT ---
+    async function monthlyReviewInit() {
+        await initializeGlobalNavigation();
+
+        if (userId) {
+          // Initial load calls the new aggregation function
+          aggregateAndPersistSummary(currentMonth);
+        }
+    }
+    document.addEventListener("DOMContentLoaded", monthlyReviewInit);
+  </script>
+</body>
+</html>

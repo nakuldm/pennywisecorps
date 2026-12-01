@@ -3,274 +3,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compare Indian streaming subscriptions and see what your monthly media spend really costs.">
   <title>Media Bills | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
   <style>
-    :root {
-      --primary-color: #ff3366;
-      --secondary-color: #4CAF50;
-      --accent-color: #2196F3;
-      --dark-bg: #111;
-      --darker-bg: #000;
-      --light-text: #fff;
-      --border-color: #333;
-      --button-hover: #e02d5a;
-      --button-secondary: #3e8e41;
-      --button-accent: #0b7dda;
-    }
-    
-    * { box-sizing: border-box; }
+    /* ==========================================================================
+       MEDIA BILLS (OTT) — page-specific styles.
+       Shared navbar / footer / button / card primitives live in components.css.
+       ========================================================================== */
     body {
       margin: 0;
-      background-color: var(--dark-bg);
-      color: var(--light-text);
-      font-family: 'Poppins', sans-serif;
+      background-color: var(--surface-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       padding: 0;
       min-height: 100vh;
     }
 
-    /* NAVIGATION BAR */
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #0d0d0d;
-      padding: 20px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      transition: all 0.5s ease;
-      border-bottom: 1px solid #b3003c;
-    }
-    .navbar-links {
-      display: flex;
-      gap: 15px;
-      align-items: center;
-    }
-    .navbar a {
-      color: #f5f5f5;
-      text-decoration: none;
-      font-size: 18px;
-      font-family: 'Poppins', sans-serif;
-      transition: color 0.3s ease;
-    }
-    .navbar a:hover {
-      color: #ff3366;
-    }
-    .navbar img {
-      height: 120px;
-      transition: height 0.5s ease;
-    }
-    .shrink {
-      padding: 10px;
-    }
-    .shrink img {
-      height: 90px;
-    }
-
-    /* PLUS BUTTON STYLES */
-    .plus-button {
-      background-color: #FFD700;
-      color: #0d0d0d;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-      margin-right: 5px;
-    }
-    .plus-button:hover {
-      background-color: #ffeb3b;
-      transform: scale(1.1);
-    }
-
-    /* PROFILE PICTURE DROPDOWN - UPDATED FOR CIRCULAR CROP */
-    .profile-dropdown {
-      position: relative;
-      margin-left: 10px;
-    }
-    .profile-pic-container {
-      width: 44px; /* Slightly larger to account for border */
-      height: 44px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border: 2px solid #ff3366;
-      transition: all 0.3s ease;
-      background-color: #333;
-    }
-    .profile-pic {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .profile-pic-container:hover {
-      transform: scale(1.1);
-      border-color: #ffeb3b;
-    }
-    .profile-menu {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 150px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .profile-dropdown.active .profile-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .profile-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .profile-menu a:hover {
-      background-color: #ff3366;
-      color: white;
-      padding-left: 25px;
-    }
-
-    /* DROPDOWN MENU */
-    .dropdown-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 180px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .plus-button.active .dropdown-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .dropdown-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .dropdown-menu a:hover {
-      background-color: #ff3366;
-      color: white;
-      padding-left: 25px;
-    }
-
-    /* PAGE STYLES */
     .container {
-      max-width: 900px;
-      margin: 60px auto;
-      padding: 30px;
-      background-color: var(--darker-bg);
-      border-radius: 10px;
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
-      border: 1px solid var(--border-color);
+      max-width: 1000px;
+      margin: var(--space-10) auto;
+      padding: var(--space-8);
+      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-subtle);
     }
 
     h1 {
       text-align: center;
-      color: var(--primary-color);
-      font-size: 2.5rem;
-      margin-bottom: 10px;
+      color: var(--color-primary);
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      margin-bottom: var(--space-2);
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-tight);
+      animation: pw-slide-up var(--transition-slow) both;
     }
 
     .tagline {
       text-align: center;
-      font-size: 1.2rem;
-      color: var(--light-text);
-      margin-bottom: 40px;
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      color: var(--text-muted);
+      margin-bottom: var(--space-8);
       font-style: italic;
+      animation: pw-slide-up var(--transition-slow) 80ms both;
     }
 
+    /* ---------- Filters ---------- */
     .filter-container {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 30px;
+      margin-bottom: var(--space-6);
       flex-wrap: wrap;
-      gap: 15px;
+      gap: var(--space-4);
     }
 
-    .filter-container h3 {
+    .filter-container h2 {
       margin: 0;
-      color: var(--primary-color);
-      font-weight: 600;
+      color: var(--color-primary);
+      font-weight: var(--font-semibold);
+      font-size: var(--text-lg);
     }
 
     .sort-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-2);
     }
 
     .sort-group label {
-      font-weight: 600;
-      color: var(--primary-color);
+      font-weight: var(--font-medium);
+      color: var(--text-secondary);
+      font-size: var(--text-sm);
     }
 
     .sort-group select {
-      padding: 10px 15px;
-      border-radius: 8px;
-      background-color: var(--dark-bg);
-      color: var(--light-text);
-      border: 2px solid var(--border-color);
-      font-family: 'Poppins', sans-serif;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      min-height: 40px;
+      cursor: pointer;
     }
 
     .sort-group select:focus {
       outline: none;
-      border-color: var(--primary-color);
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-focus);
     }
 
+    /* ---------- Media grid ---------- */
     .media-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 25px;
-      margin-top: 30px;
+      gap: var(--space-5);
+      margin-top: var(--space-6);
     }
 
     .media-card {
-      background-color: #222;
-      border-radius: 10px;
+      background: linear-gradient(160deg, var(--surface-elevated) 0%, #191919 100%);
+      border-radius: var(--radius-lg);
       overflow: hidden;
-      transition: all 0.3s ease;
-      border-left: 4px solid var(--primary-color);
+      transition: transform var(--transition-base), box-shadow var(--transition-base),
+        border-color var(--transition-base);
+      border-left: 4px solid var(--color-primary);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
+      animation: pw-slide-up var(--transition-base) both;
     }
 
     .media-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-primary);
     }
 
     .media-logo {
@@ -278,35 +133,45 @@
       height: 150px;
       object-fit: contain;
       background-color: #000;
-      padding: 20px;
+      padding: var(--space-5);
+    }
+
+    .media-logo.is-broken {
+      display: none;
     }
 
     .media-details {
-      padding: 20px;
+      padding: var(--space-5);
       flex-grow: 1;
       display: flex;
       flex-direction: column;
     }
 
     .media-name {
-      font-size: 1.3rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-      color: var(--light-text);
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      margin-bottom: var(--space-2);
+      color: var(--text-primary);
     }
 
     .media-price {
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: var(--secondary-color);
-      margin-bottom: 15px;
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      color: var(--color-success-text);
+      margin-bottom: var(--space-3);
+      font-variant-numeric: tabular-nums;
     }
 
     .media-plan {
-      font-size: 0.9rem;
-      color: #ccc;
-      margin-bottom: 20px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      margin-bottom: var(--space-5);
       flex-grow: 1;
+      line-height: var(--leading-relaxed);
+    }
+
+    .media-plan .pw-badge {
+      margin-bottom: var(--space-2);
     }
 
     .media-btn-container {
@@ -314,79 +179,151 @@
     }
 
     .media-btn {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
       width: 100%;
-      padding: 12px;
-      background-color: var(--accent-color);
-      color: white;
+      padding: var(--space-3);
+      background: var(--color-info);
+      color: #ffffff;
       text-align: center;
       text-decoration: none;
-      border-radius: 5px;
-      font-weight: 600;
-      transition: all 0.3s ease;
+      border-radius: var(--radius-md);
+      font-weight: var(--font-semibold);
+      transition: all var(--transition-fast);
       border: none;
       cursor: pointer;
-      font-family: 'Poppins', sans-serif;
+      font-family: inherit;
+      font-size: var(--text-base);
+      min-height: var(--touch-target);
     }
 
     .media-btn:hover {
-      background-color: var(--button-accent);
+      background: #0b7dda;
       transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(33, 150, 243, 0.3);
     }
 
+    /* ---------- Total section ---------- */
     .total-section {
-      margin-top: 40px;
-      padding: 20px;
-      background-color: #222;
-      border-radius: 10px;
+      margin-top: var(--space-8);
+      padding: var(--space-6);
+      background: var(--surface-sunken);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-xl);
       text-align: center;
+      animation: pw-slide-up var(--transition-base) both;
+    }
+
+    .total-section h2 {
+      margin: 0;
+      font-size: var(--text-base);
+      font-weight: var(--font-medium);
+      color: var(--text-secondary);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
     }
 
     .total-amount {
-      font-size: 1.8rem;
-      color: var(--primary-color);
-      font-weight: bold;
-      margin-top: 10px;
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      color: var(--color-primary);
+      font-weight: var(--font-bold);
+      margin-top: var(--space-2);
+      font-variant-numeric: tabular-nums;
     }
 
+    .total-note {
+      font-size: var(--text-sm);
+      color: var(--text-faint);
+      margin-top: var(--space-1);
+    }
+
+    /* ---------- Empty state ---------- */
+    .media-empty {
+      display: none;
+      text-align: center;
+      padding: var(--space-10) var(--space-6);
+      background: var(--surface-sunken);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-lg);
+      animation: pw-scale-in var(--transition-base) both;
+    }
+
+    .media-empty.is-visible { display: block; }
+
+    .media-empty i {
+      font-size: 2.5rem;
+      color: var(--color-primary);
+      opacity: 0.65;
+      margin-bottom: var(--space-3);
+      display: block;
+    }
+
+    .media-empty h3 {
+      color: var(--text-primary);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-2);
+    }
+
+    .media-empty p {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+
+    /* ---------- Loading ---------- */
+    .pw-row-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-10);
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+
+    .pw-row-loader .spinner {
+      border: 3px solid var(--border-medium);
+      border-radius: 50%;
+      border-top-color: var(--color-primary);
+      width: 22px;
+      height: 22px;
+      animation: pw-spin 0.75s linear infinite;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
     @media (max-width: 768px) {
-      .navbar {
-        padding: 15px 20px;
-        flex-direction: column;
-        text-align: center;
-      }
-      .navbar-links {
-        margin-top: 15px;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      .navbar a {
-        margin: 5px 10px;
-      }
       .container {
-        margin: 30px auto;
-        padding: 20px;
+        margin: var(--space-6) auto;
+        padding: var(--space-5) var(--space-4);
       }
+
       .filter-container {
         flex-direction: column;
         align-items: flex-start;
       }
+
       .media-grid {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: var(--space-4);
       }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- Navigation Bar -->
-  <div class="navbar" id="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div>
-      <img src="logo.png" alt="Logo">
+      <a href="dashboard.html" aria-label="PennyWise home">
+        <img src="logo.png" alt="PennyWise logo">
+      </a>
     </div>
     <div class="navbar-links">
-      <div class="plus-button">
+      <div class="plus-button" title="Add a goal">
         +
         <div class="dropdown-menu">
           <a href="wish.html">My Wish</a>
@@ -395,26 +332,26 @@
       </div>
       <a href="dashboard.html">Home</a>
       <a href="BudgetTrack.html">Track</a>
-      <a href="Recharge.html">Recharge</a>
-      <a href="about.html">About Us</a>
+      <a href="recharge.html">Recharge</a>
+      <a href="About.html">About Us</a>
       <div class="profile-dropdown">
         <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="pfp.png" alt="Profile">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
         </div>
         <div class="profile-menu">
           <a href="pf.html">Profile</a>
-          <a href="login.html">Logout</a>
+          <a href="Login.html" id="logoutLink">Logout</a>
         </div>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <div class="container">
+  <main class="container" id="main-content">
     <h1>Media Bills</h1>
     <div class="tagline">Manage your entertainment subscriptions in one place</div>
-    
+
     <div class="filter-container">
-      <h3>Indian Streaming Services</h3>
+      <h2>Indian Streaming Services</h2>
       <div class="sort-group">
         <label for="sort-by">Sort by:</label>
         <select id="sort-by">
@@ -425,354 +362,348 @@
         </select>
       </div>
     </div>
-    
-    <div class="media-grid" id="media-grid">
-      <!-- Media cards will be inserted here by JavaScript -->
+
+    <div class="pw-row-loader" id="rowLoader" hidden>
+      <div class="spinner"></div>
+      <span>Loading streaming services...</span>
     </div>
-    
+
+    <div class="media-empty" id="mediaEmpty">
+      <i class="fas fa-tv" aria-hidden="true"></i>
+      <h3>No subscriptions available</h3>
+      <p>We couldn't load any streaming services right now. Please try again shortly.</p>
+    </div>
+
+    <div class="media-grid" id="media-grid"></div>
+
     <div class="total-section">
-      <h3>Your Monthly Media Expenses</h3>
+      <h2>Your Monthly Media Expenses</h2>
       <div class="total-amount" id="total-amount">₹0</div>
+      <div class="total-note">Cheapest available plan for each service</div>
     </div>
-  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About PennyWise</h3>
+        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="dashboard.html">Home</a></li>
+          <li><a href="BudgetTrack.html">Track Budget</a></li>
+          <li><a href="recharge.html">Recharge</a></li>
+          <li><a href="About.html">About Us</a></li>
+          <li><a href="Login.html">Login/Signup</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact Us</h3>
+        <ul>
+          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Newsletter</h3>
+        <p>Subscribe to our newsletter for financial tips and updates.</p>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="Your email" required
+                   data-pw-type="email" data-pw-message="Enter a valid email address.">
+          </div>
+          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/pw-ui.js"></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Load profile picture from localStorage
-      const profilePic = document.getElementById('profilePicture');
-      
-      // Check if profileData exists in localStorage and has a profilePicture
-      try {
-        const profileData = JSON.parse(localStorage.getItem('profileData'));
-        if (profileData && profileData.profilePicture) {
-          profilePic.src = profileData.profilePicture;
-        }
-      } catch (e) {
-        console.error('Error parsing profile data from localStorage:', e);
-      }
+    // Supabase Configuration (Centralized)
+    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      // Plus button functionality
-      const plusButton = document.querySelector('.plus-button');
-      plusButton.addEventListener('click', function(e) {
-        e.stopPropagation();
-        this.classList.toggle('active');
-      });
-      
-      // Profile dropdown functionality
-      const profileDropdown = document.querySelector('.profile-dropdown');
-      profileDropdown.addEventListener('click', function(e) {
-        e.stopPropagation();
-        this.classList.toggle('active');
-      });
-      
-      // Close dropdowns when clicking outside
-      document.addEventListener('click', function() {
-        plusButton.classList.remove('active');
-        profileDropdown.classList.remove('active');
-      });
+    let streamingServices = []; // Will hold data fetched from Supabase
 
-      // Navbar shrink on scroll
-      window.addEventListener('scroll', function() {
-        var navbar = document.querySelector('.navbar');
-        if (window.scrollY > 50) {
-          navbar.classList.add('shrink');
-        } else {
-          navbar.classList.remove('shrink');
-        }
-      });
-    });
-
-    // Indian streaming services data (prices in INR)
-    const streamingServices = [
-      {
-        name: "Netflix",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg",
-        plans: [
-          { name: "Mobile", price: 149, resolution: "480p", devices: 1 },
-          { name: "Basic", price: 199, resolution: "720p", devices: 1 },
-          { name: "Standard", price: 499, resolution: "1080p", devices: 2 },
-          { name: "Premium", price: 649, resolution: "4K+HDR", devices: 4 }
-        ],
-        link: "https://www.netflix.com/in/"
-      },
-      {
-        name: "Amazon Prime Video",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/Amazon_Prime_Video_logo.svg",
-        plans: [
-          { name: "Monthly", price: 179, resolution: "4K", devices: 2 },
-          { name: "Annual", price: 1499, resolution: "4K", devices: 2 }
-        ],
-        link: "https://www.primevideo.com/"
-      },
-      {
-        name: "Disney+ Hotstar",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/6/64/Disney%2B_Hotstar_logo.svg",
-        plans: [
-          { name: "Mobile", price: 149, resolution: "480p", devices: 1 },
-          { name: "Super", price: 299, resolution: "1080p", devices: 2 },
-          { name: "Premium", price: 1499, resolution: "4K", devices: 4 }
-        ],
-        link: "https://www.hotstar.com/in"
-      },
-      {
-        name: "SonyLIV",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/4/48/SonyLIV_logo.svg",
-        plans: [
-          { name: "Premium", price: 299, resolution: "1080p", devices: 1 },
-          { name: "Annual", price: 999, resolution: "1080p", devices: 1 }
-        ],
-        link: "https://www.sonyliv.com/"
-      },
-      {
-        name: "Zee5",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/8/8a/Zee5_Official_Logo.svg",
-        plans: [
-          { name: "Monthly", price: 99, resolution: "1080p", devices: 2 },
-          { name: "Annual", price: 999, resolution: "1080p", devices: 2 }
-        ],
-        link: "https://www.zee5.com/"
-      },
-      {
-        name: "Voot",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/7/77/Voot_logo.svg",
-        plans: [
-          { name: "Select", price: 99, resolution: "1080p", devices: 1 },
-          { name: "Premium", price: 299, resolution: "1080p", devices: 2 }
-        ],
-        link: "https://www.voot.com/"
-      },      
-      {
-        name: "MX Player",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/7/77/MX_Player_logo.svg",
-        plans: [
-          { name: "VIP", price: 99, resolution: "1080p", devices: 1 },
-          { name: "Premium", price: 299, resolution: "1080p", devices: 2 }
-        ],
-        link: "https://www.mxplayer.in/"
-      },
-      {
-        name: "JioCinema",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/0/0e/JioCinema_Logo.svg",
-        plans: [
-          { name: "Premium", price: 999, resolution: "4K", devices: 4 }
-        ],
-        link: "https://www.jiocinema.com/"
-      },
-      {
-        name: "ALTBalaji",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Altbalaji_logo.svg",
-        plans: [
-          { name: "Annual", price: 300, resolution: "1080p", devices: 1 }
-        ],
-        link: "https://altbalaji.com/"
-      },
-      {
-        name: "Sun NXT",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Sun_NXT_logo.svg",
-        plans: [
-          { name: "Monthly", price: 99, resolution: "1080p", devices: 1 },
-          { name: "Annual", price: 599, resolution: "1080p", devices: 1 }
-        ],
-        link: "https://www.sunnxt.com/"
-      },
-      {
-        name: "Eros Now",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Eros_Now_logo.svg",
-        plans: [
-          { name: "Monthly", price: 49, resolution: "1080p", devices: 1 },
-          { name: "Annual", price: 399, resolution: "1080p", devices: 1 }
-        ],
-        link: "https://erosnow.com/"
-      },
-      {
-        name: "Hoichoi",
-        logo: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Hoichoi_TV_logo.svg",
-        plans: [
-          { name: "Monthly", price: 99, resolution: "1080p", devices: 1 },
-          { name: "Annual", price: 499, resolution: "1080p", devices: 1 }
-        ],
-        link: "https://www.hoichoi.tv/"
-      }
-    ];
+    const mediaGrid = document.getElementById('media-grid');
+    const mediaEmpty = document.getElementById('mediaEmpty');
+    const rowLoader = document.getElementById('rowLoader');
 
     // Format number to Indian place value system
     function formatINR(value) {
-      return '₹' + value.toLocaleString('en-IN');
+      return '₹' + Number(value).toLocaleString('en-IN');
+    }
+
+    // Plans are stored as a JSONB array; guard against missing/empty values.
+    function plansOf(service) {
+      const plans = service && Array.isArray(service.plans) ? service.plans : [];
+      return plans.filter(function (plan) {
+        return plan && typeof plan.price === 'number' && isFinite(plan.price);
+      });
     }
 
     // Get minimum price from plans
     function getMinPrice(plans) {
-      return Math.min(...plans.map(plan => plan.price));
+      const list = Array.isArray(plans) ? plans : [];
+      if (!list.length) return 0;
+      return Math.min.apply(null, list.map(function (plan) { return plan.price; }));
+    }
+
+    function cheapestPlan(service) {
+      const list = plansOf(service);
+      if (!list.length) return null;
+      return list.reduce(function (min, plan) {
+        return plan.price < min.price ? plan : min;
+      });
+    }
+
+    function safeUrl(value) {
+      const raw = String(value || '').trim();
+      if (!raw) return '';
+      try {
+        const parsed = new URL(raw, window.location.href);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+      } catch (e) { /* invalid URL */ }
+      return '';
+    }
+
+    // --- Load Services from Supabase ---
+    async function loadServices() {
+        rowLoader.hidden = false;
+
+        const { data, error } = await supabase
+            .from('media_services')
+            .select('name, logo_url, link_url, plans')
+            .order('name', { ascending: true }); // Default sort by name
+
+        rowLoader.hidden = true;
+
+        if (error) {
+            console.error("Error loading streaming services:", error.message);
+            streamingServices = [];
+            displayMediaCards([]);
+            PW.toastError('Could not load streaming services: ' + error.message);
+            return;
+        }
+
+        streamingServices = data || [];
+        // Initial display after data is loaded
+        displayMediaCards(sortMedia('price-asc'));
     }
 
     // Display media cards
     function displayMediaCards(services) {
-      const mediaGrid = document.getElementById('media-grid');
-      mediaGrid.innerHTML = '';
-      
-      let totalMonthly = 0;
-      
-      services.forEach(service => {
-        // Get the cheapest plan for display
-        const cheapestPlan = service.plans.reduce((min, plan) => 
-          plan.price < min.price ? plan : min
-        );
-        
-        totalMonthly += cheapestPlan.price;
-        
-        const card = document.createElement('div');
-        card.className = 'media-card';
-        card.innerHTML = `
-          <img src="${service.logo}" alt="${service.name}" class="media-logo">
-          <div class="media-details">
-            <div class="media-name">${service.name}</div>
-            <div class="media-price">${formatINR(cheapestPlan.price)}/mo</div>
-            <div class="media-plan">${cheapestPlan.name} Plan (${cheapestPlan.resolution})</div>
-            <div class="media-btn-container">
-              <a href="${service.link}" target="_blank" class="media-btn">View Plans</a>
-            </div>
-          </div>
-        `;
-        mediaGrid.appendChild(card);
-      });
-      
-      // Update total amount
-      document.getElementById('total-amount').textContent = formatINR(totalMonthly);
+        mediaGrid.innerHTML = '';
+
+        let totalMonthly = 0;
+
+        if (!services.length) {
+            mediaEmpty.classList.add('is-visible');
+            document.getElementById('total-amount').textContent = formatINR(0);
+            return;
+        }
+        mediaEmpty.classList.remove('is-visible');
+
+        services.forEach(function (service, index) {
+            const plan = cheapestPlan(service);
+
+            // A service without a usable plan is still listed, but without a price.
+            const price = plan ? plan.price : null;
+            if (price) totalMonthly += price;
+
+            const logoUrl = safeUrl(service.logo_url);
+            const linkUrl = safeUrl(service.link_url);
+
+            const card = document.createElement('div');
+            card.className = 'media-card';
+            card.style.animationDelay = (index * 60) + 'ms';
+
+            const logoHtml = logoUrl
+              ? `<img src="${PW.escapeHtml(logoUrl)}" alt="${PW.escapeHtml(service.name)} logo" class="media-logo" loading="lazy" onerror="this.classList.add('is-broken')">`
+              : '';
+
+            const planHtml = plan
+              ? `<span class="pw-badge pw-badge-primary">${PW.escapeHtml(plan.resolution || 'Plan')}</span><br>${PW.escapeHtml(plan.name || '')} plan`
+              : '<span class="pw-badge pw-badge-neutral">No plans listed</span>';
+
+            card.innerHTML = `
+                ${logoHtml}
+                <div class="media-details">
+                    <div class="media-name">${PW.escapeHtml(service.name || '')}</div>
+                    <div class="media-price">${price !== null ? formatINR(price) + '/mo' : '—'}</div>
+                    <div class="media-plan">${planHtml}</div>
+                    <div class="media-btn-container">
+                        ${linkUrl
+                          ? `<a href="${PW.escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="media-btn">
+                                <i class="fas fa-external-link-alt" aria-hidden="true"></i> View Plans
+                             </a>`
+                          : '<button type="button" class="media-btn" disabled>Plans unavailable</button>'}
+                    </div>
+                </div>
+            `;
+            mediaGrid.appendChild(card);
+        });
+
+        // Update total amount
+        document.getElementById('total-amount').textContent = formatINR(totalMonthly);
     }
 
-    // Sort media services
+    // Sort media services (Logic uses the global streamingServices array)
     function sortMedia(sortBy) {
-      let sortedServices = [...streamingServices];
-      
-      switch(sortBy) {
-        case 'price-asc':
-          sortedServices.sort((a, b) => 
-            getMinPrice(a.plans) - getMinPrice(b.plans)
-          );
-          break;
-        case 'price-desc':
-          sortedServices.sort((a, b) => 
-            getMinPrice(b.plans) - getMinPrice(a.plans)
-          );
-          break;
-        case 'name-asc':
-          sortedServices.sort((a, b) => a.name.localeCompare(b.name));
-          break;
-        case 'name-desc':
-          sortedServices.sort((a, b) => b.name.localeCompare(a.name));
-          break;
-      }
-      
-      return sortedServices;
-    }
+        let sortedServices = [...streamingServices];
 
-    // Initial display
-    displayMediaCards(sortMedia('price-asc'));
+        switch(sortBy) {
+            case 'price-asc':
+                sortedServices.sort((a, b) =>
+                    getMinPrice(plansOf(a)) - getMinPrice(plansOf(b))
+                );
+                break;
+            case 'price-desc':
+                sortedServices.sort((a, b) =>
+                    getMinPrice(plansOf(b)) - getMinPrice(plansOf(a))
+                );
+                break;
+            case 'name-asc':
+                sortedServices.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+                break;
+            case 'name-desc':
+                sortedServices.sort((a, b) => String(b.name || '').localeCompare(String(a.name || '')));
+                break;
+        }
+
+        return sortedServices;
+    }
 
     // Handle sort change
-    document.getElementById('sort-by').addEventListener('change', (e) => {
-      const sortedServices = sortMedia(e.target.value);
-      displayMediaCards(sortedServices);
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('sort-by').addEventListener('change', (e) => {
+            const sortedServices = sortMedia(e.target.value);
+            displayMediaCards(sortedServices);
+        });
+
+        document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletterEmail');
+            if (!PW.validateControl(email)) return;
+            PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
+            email.value = '';
+        });
     });
+
+    // --- GLOBAL NAVIGATION SCRIPT ---
+    const initializeGlobalNavigation = async () => {
+        const profilePicEl = document.getElementById('profilePicture');
+        const plusButton = document.querySelector('.plus-button');
+        const profileDropdown = document.querySelector('.profile-dropdown');
+        const logoutLink = document.getElementById('logoutLink');
+        const nameDisplayEl = document.getElementById('First'); // Not used on this page
+
+        const { data: { user } } = await supabase.auth.getUser();
+
+        // 1. AUTHENTICATION CHECK & REDIRECT
+        if (!user) {
+            const path = window.location.pathname;
+            if (path.includes('dashboard') || path.includes('pf') || path.includes('BudgetTrack') || path.includes('recharge') || path.includes('wish') || path.includes('aspiration')) {
+                window.location.href = "Login.html";
+            }
+            return;
+        }
+
+        // 2. FETCH PROFILE DATA
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('first_name, avatar_base64')
+            .eq('id', user.id)
+            .single();
+
+        // 3. UPDATE UI (PFP & NAME)
+        if (profile) {
+            if (nameDisplayEl) {
+                nameDisplayEl.textContent = profile.first_name || 'User';
+            }
+
+            if (profilePicEl) {
+                if (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+                    profilePicEl.src = profile.avatar_base64;
+                } else {
+                    profilePicEl.src = 'PFP.png';
+                }
+            }
+        }
+
+        // 4. DROPDOWN & LOGOUT LOGIC
+        if (plusButton) {
+            plusButton.addEventListener('click', e => {
+                e.stopPropagation();
+                plusButton.classList.toggle('active');
+                profileDropdown?.classList.remove('active');
+            });
+        }
+
+        if (profileDropdown) {
+            profileDropdown.addEventListener('click', e => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('active');
+                plusButton?.classList.remove('active');
+            });
+        }
+
+        document.addEventListener('click', () => {
+            if (plusButton) plusButton.classList.remove('active');
+            if (profileDropdown) profileDropdown.classList.remove('active');
+        });
+
+        // Logout functionality
+        if (logoutLink) {
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = "Login.html";
+            });
+        }
+    };
+
+    // 5. SHRINK ON SCROLL (RETAINED)
+    window.addEventListener('scroll', function() {
+      var navbar = document.querySelector('.navbar');
+      if (!navbar) return;
+      if (window.scrollY > 50) {
+        navbar.classList.add('shrink');
+      } else {
+        navbar.classList.remove('shrink');
+      }
+    });
+
+    // --- START PAGE LOAD ---
+    // Custom OTT Init: Runs Navigation setup first, then loads the services.
+    const ottInit = async () => {
+        await initializeGlobalNavigation();
+        await loadServices();
+    };
+
+    document.addEventListener("DOMContentLoaded", ottInit);
   </script>
-
 </body>
-<!-- Footer Section -->
-<footer style="background-color: #0d0d0d; color: #f5f5f5; font-family: 'Poppins', sans-serif; padding: 50px 0 20px; border-top: 1px solid #b3003c;">
-  <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
-      
-      <!-- About Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          About PennyWise
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.
-        </p>
-        <div style="display: flex; gap: 15px;">
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-facebook"></i></a>
-          <a href="https://x.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-twitter"></i>
-          </a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-instagram"></i>
-          </a>
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-linkedin"></i></a>
-        </div>
-      </div>
-
-      <!-- Quick Links Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Quick Links
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 10px;"><a href="dashboard.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Home</a></li>
-          <li style="margin-bottom: 10px;"><a href="BudgetTrack.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Track Budget</a></li>
-          <li style="margin-bottom: 10px;"><a href="Recharge.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Recharge</a></li>
-          <li style="margin-bottom: 10px;"><a href="about.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">About Us</a></li>
-          <li style="margin-bottom: 10px;"><a href="login.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Login/Signup</a></li>
-        </ul>
-      </div>
-
-      <!-- Contact Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Contact Us
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 15px; display: flex; align-items: flex-start;">
-            <i class="fas fa-map-marker-alt" style="color: #ff3366; margin-right: 10px; margin-top: 3px;"></i>
-            <span style="color: #ddd;">123 Financial Street, Money City, MC 12345</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-phone-alt" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">+91 0123456789</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-envelope" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">pennywisecorps@gmail.com</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Newsletter Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Newsletter
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Subscribe to our newsletter for financial tips and updates.
-        </p>
-        <form style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
-          <input type="email" placeholder="Your email" 
-                 style="flex: 1; min-width: 200px; padding: 12px 15px; border: none; border-radius: 5px; font-family: 'Poppins', sans-serif;">
-          <button type="submit" 
-                  style="background-color: #ff3366; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;">
-            <i class="fas fa-paper-plane"></i>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Copyright -->
-    <div style="border-top: 1px solid #333; padding-top: 30px; text-align: center;">
-      <p style="color: #aaa; margin: 0 0 10px;">
-        &copy; 2025 PennyWise. All Rights Reserved.
-      </p>
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;">
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Privacy Policy</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Terms of Service</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Sitemap</a>
-      </div>
-    </div>
-
-  </div>
-</footer>
-
 </html>

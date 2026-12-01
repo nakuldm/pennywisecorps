@@ -1,352 +1,969 @@
 const express = require('express');
-const cors = require('cors');
-const axios = require('axios');
-const NodeCache = require('node-cache');
-const dotenv = require('dotenv');
 const path = require('path');
+const dotenv = require('dotenv');
 
 // Load environment variables
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const cache = new NodeCache({ stdTTL: 3600 }); // Cache results for 1 hour
 
 // Middleware
-app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public'))); // Serve static files from public directory
 
-// API key - ideally from env vars, but we include fallback functionality
-const RAPIDAPI_KEY = process.env.RAPIDAPI_KEY || '';
-
-// Cache middleware
-const cacheMiddleware = (req, res, next) => {
-  const key = req.originalUrl || req.url;
-  const cachedResponse = cache.get(key);
-  
-  if (cachedResponse) {
-    return res.json(cachedResponse);
-  }
-  
-  res.sendResponse = res.json;
-  res.json = (body) => {
-    cache.set(key, body);
-    res.sendResponse(body);
-  };
-  
+// Basic security headers for every response.
+// Registered BEFORE express.static so static assets are covered too.
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
+      "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob: data:",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'"
+    ].join('; ')
+  );
   next();
+});
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Comprehensive mock data for all categories with at least 4 items each
+const MOCK_DATA = {
+  // Short-term goals (WExplore)
+  mobile: [
+    {
+      title: "Apple iPhone 15 Pro (256GB, Titanium)",
+      price: 134900,
+      snippet: "Latest iPhone with A17 Pro chip, titanium design, and pro camera system. Brand new with warranty.",
+      source: "flipkart.com",
+      date: "2023-11-15",
+      brand: "apple",
+      model: "iphone 15 pro",
+      storage: "256",
+      condition: "new",
+      location: "Mumbai"
+    },
+    {
+      title: "Samsung Galaxy S23 Ultra (512GB, Phantom Black)",
+      price: 124999,
+      snippet: "Flagship Android phone with 200MP camera, S Pen included, and Snapdragon 8 Gen 2 processor.",
+      source: "amazon.in",
+      date: "2023-10-22",
+      brand: "samsung",
+      model: "galaxy s23 ultra",
+      storage: "512",
+      condition: "new",
+      location: "Delhi"
+    },
+    {
+      title: "OnePlus 12 (256GB, Silky Black)",
+      price: 69999,
+      snippet: "2024 flagship with Hasselblad camera, 120Hz LTPO display, and 100W fast charging.",
+      source: "oneplusstore.in",
+      date: "2023-12-05",
+      brand: "oneplus",
+      model: "12",
+      storage: "256",
+      condition: "new",
+      location: "Bangalore"
+    },
+    {
+      title: "Google Pixel 8 Pro (128GB, Obsidian)",
+      price: 89999,
+      snippet: "AI-powered smartphone with Tensor G3 chip and best-in-class computational photography.",
+      source: "reliancedigital.in",
+      date: "2023-11-28",
+      brand: "google",
+      model: "pixel 8 pro",
+      storage: "128",
+      condition: "new",
+      location: "Hyderabad"
+    },
+    {
+      title: "iPhone 14 (128GB, Purple) - Like New",
+      price: 62999,
+      snippet: "Refurbished with 100% battery health. Includes original box and 6-month warranty.",
+      source: "olx.in",
+      date: "2023-10-10",
+      brand: "apple",
+      model: "iphone 14",
+      storage: "128",
+      condition: "refurbished",
+      location: "Pune"
+    }
+  ],
+  'two-wheeler': [
+    {
+      title: "Royal Enfield Hunter 350 (2023)",
+      price: 189000,
+      snippet: "Metro Rebel edition with 500km on odometer. Single owner, showroom condition.",
+      source: "bikewale.com",
+      date: "2023-11-20",
+      brand: "royal-enfield",
+      model: "hunter 350",
+      type: "motorcycle",
+      year: "2023",
+      location: "Chennai"
+    },
+    {
+      title: "Bajaj Pulsar N250 (2022)",
+      price: 145000,
+      snippet: "Well-maintained with 8000km. Recent service done. Dual-channel ABS.",
+      source: "olx.in",
+      date: "2023-10-15",
+      brand: "bajaj",
+      model: "pulsar n250",
+      type: "motorcycle",
+      year: "2022",
+      location: "Bangalore"
+    },
+    {
+      title: "TVS Apache RTR 160 4V (2023)",
+      price: 135000,
+      snippet: "Race edition with dual-tone colors. 3000km run. First owner.",
+      source: "bikedekho.com",
+      date: "2023-09-30",
+      brand: "tvs",
+      model: "apache rtr 160",
+      type: "motorcycle",
+      year: "2023",
+      location: "Mumbai"
+    },
+    {
+      title: "Honda Activa 6G (2023)",
+      price: 85000,
+      snippet: "Top variant with 110cc engine. 2000km run. Excellent condition.",
+      source: "olx.in",
+      date: "2023-11-05",
+      brand: "honda",
+      model: "activa 6g",
+      type: "scooter",
+      year: "2023",
+      location: "Delhi"
+    },
+    {
+      title: "Yamaha MT-15 V2 (2023)",
+      price: 167000,
+      snippet: "Blue color, single owner, 5000km run. Excellent condition with all documents.",
+      source: "bikewale.com",
+      date: "2023-12-10",
+      brand: "yamaha",
+      model: "mt-15",
+      type: "motorcycle",
+      year: "2023",
+      location: "Hyderabad"
+    }
+  ],
+  clothing: [
+    {
+      title: "Louis Vuitton Monogram Neverfull MM Bag",
+      price: 145000,
+      snippet: "Authentic LV tote with pouch. Original receipt and dust bag included.",
+      source: "farfetch.com",
+      date: "2023-10-18",
+      brand: "louis vuitton",
+      type: "bag",
+      condition: "new",
+      location: "Mumbai"
+    },
+    {
+      title: "Gucci GG Marmont Small Shoulder Bag",
+      price: 112000,
+      snippet: "Black leather with gold GG hardware. Includes authenticity card.",
+      source: "mytheresa.com",
+      date: "2023-11-12",
+      brand: "gucci",
+      type: "bag",
+      condition: "new",
+      location: "Delhi"
+    },
+    {
+      title: "Prada Re-Nylon Belt Bag",
+      price: 85000,
+      snippet: "Black re-nylon with silver-tone logo plaque. Unisex design.",
+      source: "prada.com",
+      date: "2023-11-25",
+      brand: "prada",
+      type: "bag",
+      condition: "new",
+      location: "Bangalore"
+    },
+    {
+      title: "Burberry Vintage Check Cashmere Scarf",
+      price: 45000,
+      snippet: "100% cashmere in classic beige/black/red check. Excellent condition.",
+      source: "vestiairecollective.com",
+      date: "2023-10-05",
+      brand: "burberry",
+      type: "accessory",
+      condition: "used",
+      location: "Chennai"
+    },
+    {
+      title: "Dior B23 High-Top Sneakers",
+      price: 95000,
+      snippet: "White and oblique pattern, size 42. Brand new in original box.",
+      source: "dior.com",
+      date: "2023-12-15",
+      brand: "dior",
+      type: "sneakers",
+      condition: "new",
+      location: "Mumbai"
+    }
+  ],
+  electronics: [
+    {
+      title: "MacBook Pro 14-inch M3 Pro (2023)",
+      price: 199900,
+      snippet: "12-core CPU, 18-core GPU, 18GB unified memory, 1TB SSD. Space Gray.",
+      source: "apple.com",
+      date: "2023-11-10",
+      brand: "apple",
+      model: "macbook pro 14",
+      type: "laptop",
+      condition: "new",
+      location: "Bangalore"
+    },
+    {
+      title: "Sony WH-1000XM5 Wireless Headphones",
+      price: 28990,
+      snippet: "Industry-leading noise cancellation with 30hr battery life. Brand new.",
+      source: "sonycenter.in",
+      date: "2023-10-28",
+      brand: "sony",
+      model: "wh-1000xm5",
+      type: "headphones",
+      condition: "new",
+      location: "Delhi"
+    },
+    {
+      title: "iPad Pro 12.9-inch (M2, 256GB)",
+      price: 109900,
+      snippet: "Liquid Retina XDR display with Apple Pencil compatibility. Space Gray.",
+      source: "amazon.in",
+      date: "2023-11-20",
+      brand: "apple",
+      model: "ipad pro",
+      type: "tablet",
+      condition: "new",
+      location: "Hyderabad"
+    },
+    {
+      title: "Bose QuietComfort Ultra Earbuds",
+      price: 27900,
+      snippet: "Immersive audio with world-class noise cancellation. Black color.",
+      source: "bose.com",
+      date: "2023-12-01",
+      brand: "bose",
+      model: "quietcomfort ultra",
+      type: "earbuds",
+      condition: "new",
+      location: "Mumbai"
+    },
+    {
+      title: "Samsung Galaxy Tab S9 Ultra (512GB)",
+      price: 114999,
+      snippet: "14.6-inch Dynamic AMOLED 2X display with S Pen included.",
+      source: "samsungshop.in",
+      date: "2023-11-15",
+      brand: "samsung",
+      model: "galaxy tab s9 ultra",
+      type: "tablet",
+      condition: "new",
+      location: "Bangalore"
+    }
+  ],
+  watch: [
+    {
+      title: "Rolex Submariner Date 126610LN",
+      price: 1250000,
+      snippet: "Black dial, Oystersteel, 41mm. Complete set with box and papers.",
+      source: "chrono24.com",
+      date: "2023-10-15",
+      brand: "rolex",
+      model: "submariner",
+      type: "analog",
+      condition: "used",
+      location: "Mumbai"
+    },
+    {
+      title: "Omega Seamaster Diver 300M Co-Axial",
+      price: 485000,
+      snippet: "Blue dial on bracelet. 42mm, recent service with warranty.",
+      source: "omegawatches.com",
+      date: "2023-11-05",
+      brand: "omega",
+      model: "seamaster",
+      type: "analog",
+      condition: "used",
+      location: "Delhi"
+    },
+    {
+      title: "Titan Edge Ceramic Ultra-Thin",
+      price: 18999,
+      snippet: "World's slimmest watch at 3.5mm thickness. Black ceramic case.",
+      source: "titan.co.in",
+      date: "2023-12-10",
+      brand: "titan",
+      model: "edge ceramic",
+      type: "analog",
+      condition: "new",
+      location: "Bangalore"
+    },
+    {
+      title: "Apple Watch Ultra 2 (49mm, GPS+Cellular)",
+      price: 89900,
+      snippet: "Titanium case with Ocean Band. Latest model with all features.",
+      source: "apple.com",
+      date: "2023-11-20",
+      brand: "apple",
+      model: "watch ultra 2",
+      type: "smart",
+      condition: "new",
+      location: "Hyderabad"
+    },
+    {
+      title: "Fossil Gen 6 Smartwatch",
+      price: 24995,
+      snippet: "44mm stainless steel case with Wear OS. Heart rate and GPS.",
+      source: "fossilindia.com",
+      date: "2023-10-30",
+      brand: "fossil",
+      model: "gen 6",
+      type: "smart",
+      condition: "new",
+      location: "Chennai"
+    }
+  ],
+  // Long-term investments (AExplore)
+  car: [
+    {
+      title: "2022 Hyundai Creta SX(O) Diesel Automatic",
+      price: 1850000,
+      snippet: "Top variant with 25,000km. Single owner with full service history.",
+      source: "cars24.com",
+      date: "2023-11-10",
+      brand: "hyundai",
+      model: "creta",
+      type: "suv",
+      fuel: "diesel",
+      year: "2022",
+      location: "Bangalore"
+    },
+    {
+      title: "2020 Mahindra Thar 4WD AT",
+      price: 1450000,
+      snippet: "Petrol automatic with hard top. Adventure-ready with accessories.",
+      source: "olx.in",
+      date: "2023-10-25",
+      brand: "mahindra",
+      model: "thar",
+      type: "suv",
+      fuel: "petrol",
+      year: "2020",
+      location: "Pune"
+    },
+    {
+      title: "2021 Tata Harrier XZ",
+      price: 1650000,
+      snippet: "Kaziranga edition, 35,000km, diesel automatic. Excellent condition.",
+      source: "spinny.com",
+      date: "2023-12-05",
+      brand: "tata",
+      model: "harrier",
+      type: "suv",
+      fuel: "diesel",
+      year: "2021",
+      location: "Delhi"
+    },
+    {
+      title: "2019 Honda City VX CVT",
+      price: 950000,
+      snippet: "Petrol automatic, 45,000km, single owner. All service records available.",
+      source: "cardekho.com",
+      date: "2023-11-15",
+      brand: "honda",
+      model: "city",
+      type: "sedan",
+      fuel: "petrol",
+      year: "2019",
+      location: "Mumbai"
+    },
+    {
+      title: "2023 Kia Seltos HTK+ Petrol",
+      price: 1250000,
+      snippet: "Brand new with 500km, white color. Immediate delivery available.",
+      source: "kiashowroom.com",
+      date: "2023-12-12",
+      brand: "kia",
+      model: "seltos",
+      type: "suv",
+      fuel: "petrol",
+      year: "2023",
+      location: "Hyderabad"
+    }
+  ],
+  land: [
+    {
+      title: "2400 sqft Residential Plot in Hyderabad",
+      price: 7200000,
+      snippet: "Corner plot in gated community with 40ft road access. Clear title.",
+      source: "magicbricks.com",
+      date: "2023-11-05",
+      area: "2400",
+      type: "residential",
+      location: "Hyderabad"
+    },
+    {
+      title: "1 Acre Agricultural Land in Nashik",
+      price: 3500000,
+      snippet: "Good soil quality with water access. Suitable for vineyards or farming.",
+      source: "99acres.com",
+      date: "2023-10-18",
+      area: "43560",
+      type: "agricultural",
+      location: "Nashik"
+    },
+    {
+      title: "5000 sqft Commercial Plot in Noida",
+      price: 12500000,
+      snippet: "Prime location on main road. Approved for commercial construction.",
+      source: "commercialproperty.com",
+      date: "2023-12-01",
+      area: "5000",
+      type: "commercial",
+      location: "Noida"
+    },
+    {
+      title: "8000 sqft Residential Plot in Bangalore",
+      price: 18500000,
+      snippet: "East-facing plot in premium layout. Ready for construction.",
+      source: "housing.com",
+      date: "2023-11-20",
+      area: "8000",
+      type: "residential",
+      location: "Bangalore"
+    },
+    {
+      title: "2 Acre Farm Land near Pune",
+      price: 6500000,
+      snippet: "With small cottage and borewell. Peaceful location with good access.",
+      source: "99acres.com",
+      date: "2023-10-30",
+      area: "87120",
+      type: "agricultural",
+      location: "Pune"
+    }
+  ],
+  apartment: [
+    {
+      title: "3BHK Luxury Apartment in Worli, Mumbai",
+      price: 48500000,
+      snippet: "Sea-facing apartment with premium amenities in tower with 70% occupancy.",
+      source: "99acres.com",
+      date: "2023-10-15",
+      type: "3bhk",
+      area: "1850",
+      furnishing: "semi-furnished",
+      location: "Mumbai"
+    },
+    {
+      title: "2BHK Ready-to-Move Flat in Bangalore",
+      price: 12500000,
+      snippet: "Gated community with clubhouse, parking, and 24/7 security.",
+      source: "housing.com",
+      date: "2023-11-20",
+      type: "2bhk",
+      area: "1200",
+      furnishing: "unfurnished",
+      location: "Bangalore"
+    },
+    {
+      title: "4BHK Ultra-Luxury Apartment in Delhi",
+      price: 85000000,
+      snippet: "Penthouse with private terrace and panoramic city views. Ready to move.",
+      source: "magicbricks.com",
+      date: "2023-12-05",
+      type: "4bhk",
+      area: "3200",
+      furnishing: "fully-furnished",
+      location: "Delhi"
+    },
+    {
+      title: "1BHK Investment Flat in Pune",
+      price: 6500000,
+      snippet: "Under construction project with possession in 2025. Good rental potential.",
+      source: "99acres.com",
+      date: "2023-11-10",
+      type: "1bhk",
+      area: "650",
+      furnishing: "unfurnished",
+      location: "Pune"
+    },
+    {
+      title: "2BHK Resale Flat in Hyderabad",
+      price: 8500000,
+      snippet: "Well-maintained with wooden flooring. 5th floor with lift access.",
+      source: "nobroker.in",
+      date: "2023-10-25",
+      type: "2bhk",
+      area: "1100",
+      furnishing: "semi-furnished",
+      location: "Hyderabad"
+    }
+  ],
+  house: [
+    {
+      title: "4BHK Independent Villa in Hyderabad",
+      price: 28500000,
+      snippet: "3000 sqft with private garden and swimming pool. Gated community.",
+      source: "magicbricks.com",
+      date: "2023-11-12",
+      type: "villa",
+      bedrooms: "4",
+      area: "3000",
+      furnishing: "fully-furnished",
+      location: "Hyderabad"
+    },
+    {
+      title: "5BHK Luxury Bungalow in Bangalore",
+      price: 45000000,
+      snippet: "5500 sqft built-up area with home theater and servant quarters.",
+      source: "housing.com",
+      date: "2023-12-10",
+      type: "bungalow",
+      bedrooms: "5",
+      area: "5500",
+      furnishing: "fully-furnished",
+      location: "Bangalore"
+    },
+    {
+      title: "3BHK Row House in Pune",
+      price: 12500000,
+      snippet: "1800 sqft with private terrace. Ready to move in premium society.",
+      source: "99acres.com",
+      date: "2023-11-25",
+      type: "row-house",
+      bedrooms: "3",
+      area: "1800",
+      furnishing: "semi-furnished",
+      location: "Pune"
+    },
+    {
+      title: "6BHK Farmhouse in Delhi NCR",
+      price: 85000000,
+      snippet: "2 acre property with landscaped gardens and private pool.",
+      source: "magicbricks.com",
+      date: "2023-10-30",
+      type: "farm-house",
+      bedrooms: "6",
+      area: "8000",
+      furnishing: "fully-furnished",
+      location: "Gurgaon"
+    },
+    {
+      title: "3BHK Duplex in Mumbai Suburbs",
+      price: 35000000,
+      snippet: "2400 sqft with private parking and modern interiors.",
+      source: "housing.com",
+      date: "2023-12-15",
+      type: "duplex",
+      bedrooms: "3",
+      area: "2400",
+      furnishing: "fully-furnished",
+      location: "Mumbai"
+    }
+  ],
+  business: [
+    {
+      title: "Profitable Cafe for Sale in South Delhi",
+      price: 4500000,
+      snippet: "Established 5 years with loyal customer base. 1200 sqft with all equipment included.",
+      source: "bizbazaar.com",
+      date: "2023-10-30",
+      type: "cafe",
+      industry: "food",
+      age: "5",
+      revenue: "3500000",
+      location: "Delhi"
+    },
+    {
+      title: "Popular Salon & Spa in Bangalore",
+      price: 2800000,
+      snippet: "Premium location with 8 staff members. 1800 sqft with all equipment.",
+      source: "businessforsale.com",
+      date: "2023-11-15",
+      type: "salon",
+      industry: "beauty",
+      age: "3",
+      revenue: "2500000",
+      location: "Bangalore"
+    },
+    {
+      title: "Electronics Repair Shop in Mumbai",
+      price: 1500000,
+      snippet: "Established business with regular customers. Includes all tools and inventory.",
+      source: "bizbazaar.com",
+      date: "2023-12-05",
+      type: "electronics repair",
+      industry: "service",
+      age: "7",
+      revenue: "1800000",
+      location: "Mumbai"
+    },
+    {
+      title: "Profitable Gym in Hyderabad",
+      price: 6500000,
+      snippet: "2000 sqft fitness center with 300+ members. Includes all equipment.",
+      source: "businessforsale.com",
+      date: "2023-11-20",
+      type: "gym",
+      industry: "fitness",
+      age: "4",
+      revenue: "5000000",
+      location: "Hyderabad"
+    },
+    {
+      title: "Franchise Bakery in Pune",
+      price: 3500000,
+      snippet: "Popular bakery chain outlet with trained staff. Turnkey operation.",
+      source: "bizbazaar.com",
+      date: "2023-10-25",
+      type: "bakery",
+      industry: "food",
+      age: "2",
+      revenue: "3000000",
+      location: "Pune"
+    }
+  ],
+  commercial: [
+    {
+      title: "1500 sqft Retail Space in High Street, Bangalore",
+      price: 25000000,
+      snippet: "Ground floor with high footfall. Ideal for fashion or electronics store.",
+      source: "commercialproperty.com",
+      date: "2023-11-15",
+      type: "retail",
+      area: "1500",
+      location: "Bangalore"
+    },
+    {
+      title: "5000 sqft Office Space in Gurgaon",
+      price: 35000000,
+      snippet: "Grade A building with 24/7 power backup and security. Ready to occupy.",
+      source: "commercialproperty.com",
+      date: "2023-12-10",
+      type: "office",
+      area: "5000",
+      location: "Gurgaon"
+    },
+    {
+      title: "2000 sqft Medical Shop in Chennai",
+      price: 18000000,
+      snippet: "Prime location near hospital with existing pharmacy license.",
+      source: "99acres.com",
+      date: "2023-11-25",
+      type: "retail",
+      area: "2000",
+      location: "Chennai"
+    },
+    {
+      title: "10,000 sqft Warehouse in Noida",
+      price: 45000000,
+      snippet: "Industrial area with 24ft ceiling height and loading dock.",
+      source: "magicbricks.com",
+      date: "2023-10-30",
+      type: "warehouse",
+      area: "10000",
+      location: "Noida"
+    },
+    {
+      title: "800 sqft Co-Working Space in Mumbai",
+      price: 15000000,
+      snippet: "Fully furnished with meeting rooms and high-speed internet.",
+      source: "commercialproperty.com",
+      date: "2023-12-15",
+      type: "office",
+      area: "800",
+      location: "Mumbai"
+    }
+  ],
+  gold: [
+    {
+      title: "24K Gold Bar (100g)",
+      price: 625000,
+      snippet: "Hallmarked with certificate of authenticity from MMTC-PAMP.",
+      source: "mmtcpamp.com",
+      date: "2023-11-18",
+      weight: "100",
+      purity: "24",
+      type: "bars",
+      location: "Mumbai"
+    },
+    {
+      title: "22K Gold Coin (50g)",
+      price: 310000,
+      snippet: "Lakshmi design from Tanishq with authenticity certificate.",
+      source: "tanishq.co.in",
+      date: "2023-12-05",
+      weight: "50",
+      purity: "22",
+      type: "coins",
+      location: "Delhi"
+    },
+    {
+      title: "24K Gold Necklace Set (60g)",
+      price: 375000,
+      snippet: "Traditional design with matching earrings. BIS hallmarked.",
+      source: "malabargold.com",
+      date: "2023-11-25",
+      weight: "60",
+      purity: "24",
+      type: "jewelry",
+      location: "Bangalore"
+    },
+    {
+      title: "18K Gold Bracelet (30g)",
+      price: 135000,
+      snippet: "Contemporary design from CaratLane. Comes with warranty card.",
+      source: "caratlane.com",
+      date: "2023-12-10",
+      weight: "30",
+      purity: "18",
+      type: "jewelry",
+      location: "Hyderabad"
+    },
+    {
+      title: "24K Gold Sovereign Coins (5 coins)",
+      price: 45000,
+      snippet: "Set of 5 British era gold sovereign coins. Collector's item.",
+      source: "coinbazaar.com",
+      date: "2023-11-15",
+      weight: "7.32",
+      purity: "24",
+      type: "coins",
+      location: "Chennai"
+    }
+  ]
 };
 
-// Serve login.html from root directory when accessing base URL
+// Helper function to process search requests
+const processSearchRequest = (req, res) => {
+  const { type, location, ...queryParams } = req.query;
+
+  // Validate required parameters
+  if (!type) {
+    return res.status(400).json({
+      error: 'Type parameter is required',
+      validTypes: Object.keys(MOCK_DATA).join(', ')
+    });
+  }
+
+  // "custom" is a virtual type: the user typed their own search phrase, so we
+  // search across every real category instead of a single bucket.
+  if (type === 'custom') {
+    return processCustomSearch(req, res, location, queryParams);
+  }
+
+  if (!MOCK_DATA[type]) {
+    return res.status(404).json({
+      error: 'Invalid category type',
+      validTypes: Object.keys(MOCK_DATA).join(', ')
+    });
+  }
+  
+  try {
+    // Filter results based on query parameters
+    let results = MOCK_DATA[type].filter(item => {
+      // Filter by location if specified
+      if (location && item.location && 
+          !item.location.toLowerCase().includes(location.toLowerCase())) {
+        return false;
+      }
+      
+      // Filter by other parameters
+      for (const [key, value] of Object.entries(queryParams)) {
+        if (value && item[key] && 
+            !item[key].toString().toLowerCase().includes(value.toString().toLowerCase())) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+    
+    // If no results after filtering, return default items
+    if (results.length === 0) {
+      results = MOCK_DATA[type].slice(0, 5);
+    }
+    
+    // Format results for frontend
+    const formattedResults = results.map(item => ({
+      title: item.title,
+      url: `https://www.${item.source}`,
+      snippet: item.snippet,
+      price: typeof item.price === 'number' ? `₹${item.price.toLocaleString('en-IN')}` : item.price,
+      date: item.date,
+      source: item.source,
+      details: item.snippet,
+      location: item.location,
+      type: type,
+      image: item.image || ''
+    }));
+    
+    res.json(formattedResults);
+  } catch (error) {
+    console.error('Search error:', error);
+    res.status(500).json({
+      error: 'Error processing search request',
+      details: error.message
+    });
+  }
+};
+
+// Formats a single mock item into the shape the frontend expects.
+const formatItem = (item, type) => ({
+  title: item.title,
+  url: `https://www.${item.source}`,
+  snippet: item.snippet,
+  price: typeof item.price === 'number' ? `₹${item.price.toLocaleString('en-IN')}` : item.price,
+  date: item.date,
+  source: item.source,
+  details: item.snippet,
+  location: item.location,
+  type: type,
+  image: item.image || ''
+});
+
+/**
+ * Handles the "Custom (Type your own)" search option.
+ * The user's phrase is matched against every mock listing and results are
+ * ranked by relevance (title matches beat snippet matches).
+ */
+const processCustomSearch = (req, res, location, queryParams) => {
+  const phrase = String((queryParams.query || queryParams.q || '')).trim().toLowerCase();
+
+  if (!phrase) {
+    return res.status(400).json({
+      error: 'A search phrase is required for custom searches',
+      hint: 'Send ?type=custom&query=<your search>'
+    });
+  }
+
+  try {
+    // Flatten every category into one searchable pool.
+    const pool = [];
+    Object.keys(MOCK_DATA).forEach((category) => {
+      MOCK_DATA[category].forEach((item) => {
+        pool.push({ item, category });
+      });
+    });
+
+    const extraFilters = Object.entries(queryParams).filter(
+      ([key]) => key !== 'query' && key !== 'q'
+    );
+
+    const scored = [];
+
+    pool.forEach(({ item, category }) => {
+      if (location && item.location &&
+          !item.location.toLowerCase().includes(String(location).toLowerCase())) {
+        return;
+      }
+
+      // Apply any additional filters (brand, model, ...) when the item has them.
+      const matchesFilters = extraFilters.every(([key, value]) => {
+        if (!value) return true;
+        if (!item[key]) return false;
+        return item[key].toString().toLowerCase().includes(String(value).toLowerCase());
+      });
+      if (!matchesFilters) return;
+
+      const title = String(item.title || '').toLowerCase();
+      const snippet = String(item.snippet || '').toLowerCase();
+
+      let score = 0;
+      if (title.includes(phrase)) score += 10;
+      if (snippet.includes(phrase)) score += 4;
+      if (category.includes(phrase)) score += 3;
+      // Reward a tighter match (the phrase occupies more of the title).
+      if (title.includes(phrase)) score += phrase.length / Math.max(title.length, 1);
+
+      if (score > 0) scored.push({ item, category, score });
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+
+    const results = scored.slice(0, 10).map(({ item, category }) => formatItem(item, category));
+
+    res.json(results);
+  } catch (error) {
+    console.error('Custom search error:', error);
+    res.status(500).json({
+      error: 'Error processing search request',
+      details: error.message
+    });
+  }
+};
+
+// Search endpoints - both /api/search and /api/mock-search will work
+app.get('/api/search', processSearchRequest);
+app.get('/api/mock-search', processSearchRequest);
+
+// Basic routes — all pages live in /public so there is a single source of truth.
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'login.html'));
+  res.sendFile(path.join(__dirname, 'public', 'Login.html'));
+});
+
+app.get('/WExplore', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'WExplore.html'));
+});
+
+app.get('/AExplore', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'AExplore.html'));
 });
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'API is running' });
-});
-
-// Product search endpoint
-app.get('/api/search', cacheMiddleware, async (req, res) => {
-  const { type, query, location } = req.query;
-  
-  if (!type) {
-    return res.status(400).json({ error: 'Type parameter is required' });
-  }
-  
-  try {
-    let results = [];
-    
-    // Try to use the RapidAPI product search
-    try {
-      if (RAPIDAPI_KEY) {
-        const searchQuery = buildSearchQuery(type, query);
-        
-        const options = {
-          method: 'GET',
-          url: 'https://real-time-product-search.p.rapidapi.com/search',
-          params: {
-            q: searchQuery,
-            country: 'in',
-            language: 'en'
-          },
-          headers: {
-            'X-RapidAPI-Key': RAPIDAPI_KEY,
-            'X-RapidAPI-Host': 'real-time-product-search.p.rapidapi.com'
-          }
-        };
-
-        const response = await axios.request(options);
-        if (response.data && response.data.data && response.data.data.length > 0) {
-          results = processApiResults(response.data.data, type, location);
-        } else {
-          throw new Error('No results from API');
-        }
-      } else {
-        throw new Error('API key not available');
-      }
-    } catch (apiError) {
-      console.log('API search failed, using fallback:', apiError.message);
-      results = generateFallbackResults(type, query, location);
+  res.json({ 
+    status: 'API is running',
+    mockDataCategories: Object.keys(MOCK_DATA),
+    endpoints: {
+      search: '/api/search',
+      mockSearch: '/api/mock-search',
+      health: '/api/health'
     }
-    
-    res.json(results);
-  } catch (error) {
-    console.error('Search error:', error);
-    res.status(500).json({ 
-      error: 'Error fetching search results',
-      message: error.message
-    });
-  }
-});
-
-// Build search query based on item type and parameters
-function buildSearchQuery(type, query) {
-  const params = new URLSearchParams(query);
-  
-  switch(type) {
-    case 'mobile':
-      const brand = params.get('brand') || '';
-      const model = params.get('model') || '';
-      const storage = params.get('storage') || '';
-      return `${brand} ${model} ${storage} smartphone`.trim();
-    
-    case 'car':
-      return `${params.get('brand') || ''} ${params.get('model') || ''} ${params.get('year') || ''} car`.trim();
-    
-    case 'two-wheeler':
-      return `${params.get('brand') || ''} ${params.get('model') || ''} ${params.get('type') || 'bike'}`.trim();
-    
-    case 'land':
-    case 'apartment':
-    case 'house':
-    case 'commercial':
-      return `${type} for sale ${params.get('area') || ''} sqft`.trim();
-      
-    case 'clothing':
-      return `${params.get('brand') || 'luxury'} ${params.get('type') || ''} clothing`.trim();
-    
-    case 'electronics':
-      return `${params.get('brand') || ''} ${params.get('model') || ''} ${params.get('type') || 'electronics'}`.trim();
-    
-    case 'watch':
-      return `${params.get('brand') || 'luxury'} ${params.get('model') || ''} watch`.trim();
-      
-    case 'business':
-      return `${params.get('type') || ''} business for sale`.trim();
-      
-    case 'gold':
-      return `${params.get('purity') || '22K'} gold ${params.get('type') || 'jewelry'}`.trim();
-    
-    case 'custom':
-      return params.get('query') || 'popular products in india';
-      
-    default:
-      return type;
-  }
-}
-
-// Process API results into standardized format
-function processApiResults(data, type, location) {
-  return data.slice(0, 7).map(item => {
-    // Extract price - remove all non-numeric characters and convert to number
-    let price = 0;
-    try {
-      if (item.offer && item.offer.price) {
-        price = parseInt(item.offer.price.replace(/[^\d]/g, '')) || randomPrice(type);
-      } else {
-        price = randomPrice(type);
-      }
-    } catch (e) {
-      price = randomPrice(type);
-    }
-    
-    // Extract source from URL
-    let source = 'Online Store';
-    try {
-      if (item.product_page_url) {
-        const url = new URL(item.product_page_url);
-        source = url.hostname.replace('www.', '');
-      }
-    } catch (e) {
-      // Keep default source
-    }
-    
-    return {
-      title: item.product_title || `${type.charAt(0).toUpperCase() + type.slice(1)} Item`,
-      price: price,
-      details: item.product_description || `Features and specifications for this ${type}`,
-      location: location || 'India',
-      source: source,
-      url: item.product_page_url || `https://www.google.com/search?q=${encodeURIComponent(item.product_title)}`,
-      date: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000)
-    };
   });
-}
-
-// Fallback function to generate realistic mock results
-function generateFallbackResults(type, queryStr, location) {
-  const count = Math.floor(Math.random() * 4) + 3; // 3-7 results
-  const results = [];
-  
-  const sources = {
-    mobile: ['Flipkart', 'Amazon.in', 'Reliance Digital', 'Croma'],
-    'two-wheeler': ['BikeDekho', 'Bikewale', 'OLX', 'Royal Enfield'],
-    car: ['CarDekho', 'CarWale', 'OLX Cars', 'Spinny'],
-    land: ['99acres', 'MagicBricks', 'Housing.com', 'Makaan.com'],
-    apartment: ['99acres', 'MagicBricks', 'Housing.com', 'Nobroker'],
-    house: ['99acres', 'MagicBricks', 'Housing.com', 'CommonFloor'],
-    business: ['BizQuest India', 'SMERGers', 'BusinessForSale', 'IndiaBizForSale'],
-    commercial: ['99acres Commercial', 'MagicBricks Commercial', 'CommercialGuru', 'PropTiger Commercial'],
-    gold: ['Tanishq', 'Malabar Gold', 'PC Jeweller', 'Senco Gold'],
-    clothing: ['Myntra', 'Ajio', 'Tata CLiQ Luxury', 'Nykaa Fashion'],
-    watch: ['Titan', 'Ethos Watches', 'Helios', 'Just Watches'],
-    electronics: ['Flipkart', 'Amazon.in', 'Reliance Digital', 'Croma'],
-    custom: ['Amazon.in', 'Flipkart', 'Myntra', 'Nykaa']
-  };
-  
-  const sourceUrls = {
-    'Flipkart': 'https://www.flipkart.com',
-    'Amazon.in': 'https://www.amazon.in',
-    'Reliance Digital': 'https://www.reliancedigital.in',
-    'Croma': 'https://www.croma.com',
-    'BikeDekho': 'https://www.bikedekho.com',
-    'Bikewale': 'https://www.bikewale.com',
-    'OLX': 'https://www.olx.in',
-    'Royal Enfield': 'https://www.royalenfield.com',
-    'CarDekho': 'https://www.cardekho.com',
-    'CarWale': 'https://www.carwale.com',
-    'OLX Cars': 'https://www.olx.in/cars',
-    'Spinny': 'https://www.spinny.com',
-    '99acres': 'https://www.99acres.com',
-    'MagicBricks': 'https://www.magicbricks.com',
-    'Housing.com': 'https://www.housing.com',
-    'Makaan.com': 'https://www.makaan.com',
-    'Nobroker': 'https://www.nobroker.in',
-    'CommonFloor': 'https://www.commonfloor.com',
-    'BizQuest India': 'https://www.bizquest.com/india',
-    'SMERGers': 'https://www.smergers.com',
-    'BusinessForSale': 'https://www.businessforsale.in',
-    'IndiaBizForSale': 'https://www.india.bizforsale.com',
-    '99acres Commercial': 'https://www.99acres.com/commercial-property',
-    'MagicBricks Commercial': 'https://www.magicbricks.com/commercial-real-estate',
-    'CommercialGuru': 'https://www.commercialguru.com',
-    'PropTiger Commercial': 'https://www.proptiger.com/commercial',
-    'Tanishq': 'https://www.tanishq.co.in',
-    'Malabar Gold': 'https://www.malabargoldanddiamonds.com',
-    'PC Jeweller': 'https://www.pcjeweller.com',
-    'Senco Gold': 'https://www.sencogoldanddiamonds.com',
-    'Myntra': 'https://www.myntra.com',
-    'Ajio': 'https://www.ajio.com',
-    'Tata CLiQ Luxury': 'https://luxury.tatacliq.com',
-    'Nykaa Fashion': 'https://www.nykaafashion.com',
-    'Titan': 'https://www.titan.co.in',
-    'Ethos Watches': 'https://www.ethoswatches.com',
-    'Helios': 'https://www.helioswatchstore.com',
-    'Just Watches': 'https://www.justwatches.com',
-    'Nykaa': 'https://www.nykaa.com'
-  };
-  
-  const locations = ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow'];
-  const query = new URLSearchParams(queryStr);
-  
-  for (let i = 0; i < count; i++) {
-    const sourceList = sources[type] || sources.custom;
-    const sourceName = sourceList[Math.floor(Math.random() * sourceList.length)];
-    const sourceUrl = sourceUrls[sourceName] || 'https://www.example.com';
-    
-    const loc = location || locations[Math.floor(Math.random() * locations.length)];
-    const date = new Date();
-    date.setDate(date.getDate() - Math.floor(Math.random() * 10) - 1);
-    
-    let title, details, price;
-    
-    if (type === 'mobile') {
-      const brands = ['Apple', 'Samsung', 'OnePlus', 'Xiaomi', 'Realme', 'Oppo'];
-      const brand = query.get('brand') || brands[Math.floor(Math.random() * brands.length)];
-      const models = {
-        'Apple': ['iPhone 13', 'iPhone 14', 'iPhone 15', 'iPhone SE'],
-        'Samsung': ['Galaxy S22', 'Galaxy S23', 'Galaxy A54', 'Galaxy M34'],
-        'OnePlus': ['OnePlus 11', 'OnePlus Nord 3', 'OnePlus 10T', 'OnePlus Nord CE 3'],
-        'Xiaomi': ['Redmi Note 12', 'Xiaomi 13', 'Redmi K50i', 'Poco F5'],
-        'Realme': ['Realme 11 Pro', 'Realme GT Neo 3', 'Realme 10', 'Realme C55'],
-        'Oppo': ['Oppo Reno 10', 'Oppo F23', 'Oppo A78', 'Oppo Find X5']
-      };
-      const model = query.get('model') || models[brand][Math.floor(Math.random() * models[brand].length)];
-      const storage = query.get('storage') || ['64GB', '128GB', '256GB', '512GB'][Math.floor(Math.random() * 4)];
-      title = `${brand} ${model} ${storage}`;
-      details = `${storage} Storage | ${['New', 'Refurbished', 'Used'][Math.floor(Math.random() * 3)]}`;
-      price = randomPrice('mobile');
-    } else if (type === 'two-wheeler') {
-      const brands = ['Royal Enfield', 'Bajaj', 'TVS', 'Hero', 'Honda', 'Yamaha'];
-      const brand = query.get('brand') || brands[Math.floor(Math.random() * brands.length)];
-      const models = {
-        'Royal Enfield': ['Classic 350', 'Meteor 350', 'Hunter 350', 'Bullet 350'],
-        'Bajaj': ['Pulsar NS200', 'Pulsar 220F', 'Dominar 400', 'Platina 110'],
-        'TVS': ['Apache RTR 160', 'Jupiter', 'Ntorq 125', 'Raider'],
-        'Hero': ['Splendor Plus', 'HF Deluxe', 'Xpulse 200', 'Pleasure+'],
-        'Honda': ['Activa 6G', 'Shine', 'Unicorn', 'SP 125'],
-        'Yamaha': ['R15 V4', 'FZ-S FI', 'MT-15', 'Fascino 125']
-      };
-      const model = query.get('model') || models[brand][Math.floor(Math.random() * models[brand].length)];
-      const types = ['Scooter', 'Motorcycle', 'Sports Bike', 'Cruiser'];
-      const bikeType = query.get('type') || types[Math.floor(Math.random() * types.length)];
-      const year = query.get('year') || (2015 + Math.floor(Math.random() * 8));
-      title = `${brand} ${model} ${year}`;
-      details = `${bikeType} | ${year}`;
-      price = randomPrice('two-wheeler');
-    } else {
-      // Generic fallback for all other types
-      title = `${type.charAt(0).toUpperCase() + type.slice(1)} Item ${i+1}`;
-      details = `Great condition | Premium quality`;
-      price = randomPrice(type);
-    }
-    
-    results.push({
-      title,
-      price,
-      details,
-      location: loc,
-      source: sourceName,
-      url: sourceUrl,
-      date
-    });
-  }
-  
-  return results;
-}
-
-// Generate realistic prices based on item type
-function randomPrice(type) {
-  switch(type) {
-    case 'mobile': return Math.floor(Math.random() * 140000) + 10000;
-    case 'two-wheeler': return Math.floor(Math.random() * 250000) + 50000;
-    case 'car': return Math.floor(Math.random() * 1500000) + 300000;
-    case 'land': return Math.floor(Math.random() * 50000000) + 1000000;
-    case 'apartment': return Math.floor(Math.random() * 20000000) + 3000000;
-    case 'house': return Math.floor(Math.random() * 25000000) + 5000000;
-    case 'business': return Math.floor(Math.random() * 10000000) + 500000;
-    case 'commercial': return Math.floor(Math.random() * 30000000) + 3000000;
-    case 'gold': return Math.floor(Math.random() * 500000) + 50000;
-    case 'clothing': return Math.floor(Math.random() * 195000) + 5000;
-    case 'watch': return Math.floor(Math.random() * 495000) + 5000;
-    case 'electronics': return Math.floor(Math.random() * 240000) + 10000;
-    default: return Math.floor(Math.random() * 99000) + 1000;
-  }
-}
-
-// Routes for HTML pages with backend interaction
-app.get('/WExplore', (req, res) => {
-  res.sendFile(path.join(__dirname, 'WExplore.html'));
 });
 
-app.get('/AExplore', (req, res) => {
-  res.sendFile(path.join(__dirname, 'AExplore.html'));
+// Handle 404
+app.use((req, res) => {
+  res.status(404).json({ error: 'Endpoint not found' });
+});
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error('Server error:', err);
+  res.status(500).json({ 
+    error: 'Internal server error',
+    details: process.env.NODE_ENV === 'development' ? err.stack : undefined
+  });
 });
 
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  console.log(`Available mock data categories: ${Object.keys(MOCK_DATA).join(', ')}`);
 });

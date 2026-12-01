@@ -3,407 +3,146 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard</title>
+  <meta name="description" content="PennyWise dashboard — track budgets, spending and savings at a glance.">
+  <title>Dashboard | PennyWise</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
   <style>
-    /* NAVIGATION BAR */
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #0d0d0d;
-      padding: 20px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      transition: all 0.5s ease;
-      border-bottom: 1px solid #b3003c;
-    }
-    .navbar-links {
-      display: flex;
-      gap: 15px;
-      align-items: center;
-    }
-    .navbar a {
-      color: #f5f5f5;
-      text-decoration: none;
-      font-size: 18px;
-      font-family: 'Poppins', sans-serif;
-      transition: color 0.3s ease;
-    }
-    .navbar a:hover {
-      color: #ff3366;
-    }
-    .navbar img {
-      height: 120px;
-      transition: height 0.5s ease;
-    }
-    .shrink {
-      padding: 10px;
-    }
-    .shrink img {
-      height: 90px;
-    }
-
-    /* PLUS BUTTON STYLES */
-    .plus-button {
-      background-color: #FFD700;
-      color: #0d0d0d;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-      margin-right: 5px;
-    }
-    .plus-button:hover {
-      background-color: #ffeb3b;
-      transform: scale(1.1);
-    }
-
-    /* PROFILE PICTURE DROPDOWN - UPDATED FOR CIRCULAR CROP */
-    .profile-dropdown {
-      position: relative;
-      margin-left: 10px;
-    }
-    .profile-pic-container {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border: 2px solid #ff3366;
-      transition: all 0.3s ease;
-      background-color: #333;
-    }
-    .profile-pic {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .profile-pic-container:hover {
-      transform: scale(1.1);
-      border-color: #ffeb3b;
-    }
-    .profile-menu {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 150px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .profile-dropdown.active .profile-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .profile-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .profile-menu a:hover {
-      background-color: #ff3366;
-      color: white;
-      padding-left: 25px;
-    }
-
-    /* DROPDOWN MENU */
-    .dropdown-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 180px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .plus-button.active .dropdown-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .dropdown-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .dropdown-menu a:hover {
-      background-color: #ff3366;
-      color: white;
-      padding-left: 25px;
-    }
-
-    /* ENHANCED VIDEO SECTION */
-    .video-container {
-      position: relative;
-      width: 100%;
-      height: 70vh;
-      overflow: hidden;
-    }
-    .video-container video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-    }
-    .welcome-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(to bottom, rgba(13,13,13,0.2) 0%, rgba(13,13,13,0.7) 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px;
-    }
-    .welcome-text h2 {
-      font-size: 5rem;
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      font-weight: 600;
-      color: white;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-      animation: fadeInUp 1s ease-out;
-    }
-    .welcome-text span {
-      color: #ff3366;
-      position: relative;
-    }
-    .welcome-text span::after {
-      content: '';
-      position: absolute;
-      bottom: -5px;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: #ff3366;
-      transform: scaleX(0);
-      transform-origin: right;
-      transition: transform 0.3s ease;
-    }
-    .welcome-text:hover span::after {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-    .welcome-subtext {
-      font-size: 1.5rem;
-      color: rgba(255,255,255,0.9);
-      margin-top: 20px;
-      max-width: 700px;
-      font-family: 'Poppins', sans-serif;
-      font-weight: 300;
-      animation: fadeIn 1.5s ease-out 0.3s both;
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    /* ENHANCED BODY STYLING */
+    /* ==========================================================================
+       DASHBOARD-SPECIFIC STYLES
+       Shared navbar / footer / button / card primitives live in components.css.
+       ========================================================================== */
     body {
-      background-color: #0d0d0d;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
+      background-color: var(--surface-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       margin: 0;
       padding: 0;
-      line-height: 1.6;
+      line-height: var(--leading-normal);
+      overflow-x: hidden;
     }
+
     .container {
-      max-width: 1200px;
+      max-width: var(--container-xl);
       margin: 0 auto;
-      padding: 40px 20px;
+      padding: var(--space-10) var(--space-5);
     }
-    h1 {
-      font-size: 2.8rem;
-      color: #ff3366;
+
+    /* ---------- Page title ---------- */
+    .page-title {
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      color: var(--color-primary);
       text-align: center;
-      margin-bottom: 50px;
+      margin-bottom: var(--space-10);
       position: relative;
       display: inline-block;
       left: 50%;
       transform: translateX(-50%);
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-tight);
     }
-    h1::after {
+
+    .page-title::after {
       content: '';
       position: absolute;
       bottom: -10px;
       left: 0;
       width: 100%;
       height: 3px;
-      background: linear-gradient(to right, #ff3366, transparent);
-      border-radius: 3px;
-    }
-    h2 {
-      font-size: 2rem;
-      color: #ff3366;
-      margin-top: 0;
-      position: relative;
-      padding-bottom: 10px;
-    }
-    h2::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 60px;
-      height: 2px;
-      background: #ff3366;
+      background: linear-gradient(to right, var(--color-primary), transparent);
+      border-radius: var(--radius-full);
     }
 
-    /* ENHANCED CARD DESIGN */
-    .card {
-      background: linear-gradient(145deg, #1a1a1a, #222222);
-      border: none;
-      border-radius: 15px;
-      padding: 30px;
-      margin-bottom: 40px;
-      box-shadow: 0 10px 30px rgba(179, 0, 60, 0.2);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    /* ---------- Video hero ---------- */
+    .video-container {
       position: relative;
+      width: 100%;
+      height: 58vh;
+      min-height: 380px;
+      max-height: 620px;
       overflow: hidden;
+      border-bottom: 1px solid var(--border-primary);
     }
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 15px 35px rgba(179, 0, 60, 0.3);
-    }
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 5px;
+
+    .video-container video {
+      width: 100%;
       height: 100%;
-      background: linear-gradient(to bottom, #ff3366, #800022);
+      object-fit: cover;
+      object-position: center;
     }
 
-    /* GRAPHS CONTAINER */
-    .graphs-container {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      margin-bottom: 40px;
-    }
-
-    /* PROMO BANNER */
-    .promo-banner {
-      background-color: #ffd900c7;
-      color: black;
-      padding: 15px 25px;
-      border-radius: 8px;
-      margin: 30px 0 0 0;
+    .welcome-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(13, 13, 13, 0.45) 0%, rgba(13, 13, 13, 0.8) 100%);
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      box-shadow: 0 4px 15px rgba(179, 0, 60, 0.3);
+      align-items: center;
       text-align: center;
-    }
-    .promo-banner p {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      font-weight: 500;
-      font-size: 1.1rem;
-    }
-    .promo-banner .highlight {
-      font-weight: 700;
+      padding: var(--space-6);
     }
 
-    /* ENHANCED TIPS GRID */
-    .tips-grid {
-      display: grid;
-      gap: 25px;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      margin: 50px 0;
+    .welcome-text h2 {
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: var(--font-semibold);
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+      animation: pw-slide-up 0.9s ease-out both;
+      line-height: var(--leading-tight);
     }
-    .tip-box {
-      background: linear-gradient(145deg, #1e1e1e, #252525);
-      border-left: none;
-      padding: 25px;
-      border-radius: 12px;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+
+    .welcome-text span {
+      color: var(--color-primary);
       position: relative;
-      overflow: hidden;
     }
-    .tip-box:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 25px rgba(179, 0, 60, 0.2);
-    }
-    .tip-box::before {
+
+    .welcome-text span::after {
       content: '';
       position: absolute;
-      top: 0;
+      bottom: -6px;
       left: 0;
       width: 100%;
-      height: 4px;
-      background: linear-gradient(to right, #ff3366, #800022);
-    }
-    .tip-box h3 {
-      color: #ff3366;
-      margin-top: 0;
-      font-size: 1.4rem;
-      margin-bottom: 15px;
-    }
-    .tip-box p {
-      color: #ddd;
-      font-size: 1rem;
-      margin-bottom: 0;
+      height: 3px;
+      background: var(--color-primary);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--transition-base);
     }
 
-    /* CHART STYLING */
-    canvas {
-      max-width: 100%;
-      margin-top: 20px;
+    .welcome-text:hover span::after {
+      transform: scaleX(1);
+      transform-origin: left;
     }
 
-    /* WELCOME SLIDESHOW */
+    .welcome-subtext {
+      font-size: clamp(1rem, 2.2vw, 1.4rem);
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: var(--space-5);
+      max-width: 700px;
+      font-family: var(--font-sans);
+      font-weight: var(--font-light);
+      animation: pw-fade-in 1.2s ease-out 0.3s both;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ---------- Slideshow ---------- */
     .welcome-slideshow {
       width: 100%;
       height: 100%;
       position: relative;
       overflow: hidden;
     }
+
     .slide {
       position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: flex;
@@ -412,96 +151,482 @@
       align-items: center;
       text-align: center;
       opacity: 0;
-      transition: opacity 1.5s ease-in-out;
+      visibility: hidden;
+      transition: opacity 0.9s ease-in-out, visibility 0.9s ease-in-out;
     }
+
     .slide.active {
       opacity: 1;
+      visibility: visible;
     }
+
     .stock-graph {
-      width: 80%;
+      width: min(80%, 640px);
       height: 200px;
-      margin: 20px auto;
-      background: rgba(0,0,0,0.3);
-      border-radius: 10px;
-      padding: 10px;
+      margin: var(--space-5) auto 0;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
+
     .slide-nav {
       position: absolute;
-      bottom: 45px;
+      bottom: var(--space-8);
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 10px;
-    }
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.5);
-      cursor: pointer;
-      transition: background 0.3s ease;
-    }
-    .dot.active {
-      background: #ff3366;
+      gap: var(--space-3);
+      z-index: 3;
     }
 
-    /* RESPONSIVE ADJUSTMENTS */
-    @media (max-width: 992px) {
-      .video-container {
-        height: 60vh;
-      }
-      .welcome-text h2 {
-        font-size: 4rem;
-      }
-      .welcome-subtext {
-        font-size: 1.2rem;
-      }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: background var(--transition-base), transform var(--transition-base),
+        box-shadow var(--transition-base);
     }
-    @media (max-width: 768px) {
-      .video-container {
-        height: 50vh;
-      }
-      .welcome-text h2 {
-        font-size: 3rem;
-      }
-      .welcome-subtext {
-        font-size: 1rem;
-        margin-top: 15px;
-      }
-      .tips-grid {
-        grid-template-columns: 1fr;
-      }
+
+    .dot:hover {
+      background: rgba(255, 255, 255, 0.8);
+      transform: scale(1.15);
+    }
+
+    .dot.active {
+      background: var(--color-primary);
+      box-shadow: 0 0 0 4px rgba(255, 51, 102, 0.25);
+      transform: scale(1.15);
+    }
+
+    /* ---------- Insights CTA ---------- */
+    .insights-cta-container {
+      max-width: 92%;
+      margin: 0 auto var(--space-10);
+      text-align: center;
+    }
+
+    .insights-cta {
+      display: block;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--surface-card) 0%, #2c2c2c 100%);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      color: #ffffff;
+      transition: transform var(--transition-base), box-shadow var(--transition-base),
+        border-color var(--transition-base);
+      box-shadow: var(--shadow-lg);
+      border: 2px solid var(--border-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .insights-cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top right, rgba(255, 51, 102, 0.14), transparent 55%);
+      pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+
+    .insights-cta:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-primary-lg);
+      border-color: var(--color-gold);
+      color: #ffffff;
+    }
+
+    .insights-cta:hover::before {
+      opacity: 0.6;
+    }
+
+    .cta-content {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+      text-align: left;
+    }
+
+    .cta-icon-box {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+      border-radius: var(--radius-full);
+      width: 64px;
+      height: 64px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: var(--text-2xl);
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-primary-sm);
+      transition: transform var(--transition-base);
+    }
+
+    .insights-cta:hover .cta-icon-box {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .cta-text {
+      text-align: left;
+      flex-grow: 1;
+      min-width: 0;
+    }
+
+    .cta-text h3 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+      font-weight: var(--font-semibold);
+      color: var(--color-gold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .cta-text p {
+      margin: var(--space-1) 0 0;
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      font-weight: var(--font-light);
+    }
+
+    .cta-status {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      margin-left: var(--space-4);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-positive {
+      background: var(--color-success-soft);
+      color: var(--color-success-text);
+      border: 1px solid rgba(76, 175, 80, 0.35);
+    }
+
+    .status-negative {
+      background: var(--color-error-soft);
+      color: var(--color-error-text);
+      border: 1px solid rgba(217, 83, 79, 0.35);
+    }
+
+    .status-neutral {
+      background: var(--surface-sunken);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ---------- Tips grid ---------- */
+    .tips-grid {
+      display: grid;
+      gap: var(--space-6);
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      margin: var(--space-10) 0;
+    }
+
+    .tip-box {
+      background: linear-gradient(150deg, var(--surface-card-2) 0%, #262626 100%);
+      border-left: none;
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      transition: transform var(--transition-base), box-shadow var(--transition-base),
+        border-color var(--transition-base);
+      box-shadow: var(--shadow-sm), var(--shadow-inset);
+      border: 1px solid var(--border-subtle);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tip-box:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-primary);
+      box-shadow: var(--shadow-primary-md);
+    }
+
+    .tip-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(to right, var(--color-primary), var(--color-primary-darker));
+    }
+
+    .tip-box h3 {
+      color: var(--color-primary);
+      margin-top: 0;
+      font-size: var(--text-xl);
+      font-weight: var(--font-semibold);
+      margin-bottom: var(--space-3);
+    }
+
+    .tip-box p {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      margin-bottom: 0;
+      line-height: var(--leading-relaxed);
+    }
+
+    /* ---------- Charts ---------- */
+    .graphs-container {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+      margin-bottom: var(--space-10);
+    }
+
+    .card {
+      background: linear-gradient(150deg, var(--surface-card) 0%, #222222 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8);
+      margin-bottom: 0;
+      box-shadow: var(--shadow-md), var(--shadow-inset);
+      transition: transform var(--transition-base), box-shadow var(--transition-base),
+        border-color var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-primary);
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 51, 102, 0.08);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-darker));
+    }
+
+    .card h2 {
+      font-size: var(--text-2xl);
+      color: var(--color-primary);
+      margin-top: 0;
+      margin-bottom: var(--space-2);
+      position: relative;
+      padding-bottom: var(--space-3);
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .card h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 56px;
+      height: 2px;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+    }
+
+    .card-sub {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      margin: 0 0 var(--space-4);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      margin-top: var(--space-4);
+    }
+
+    canvas {
+      max-width: 100%;
+    }
+
+    .chart-empty {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+
+    .chart-empty.is-visible {
+      display: flex;
+    }
+
+    .chart-empty i {
+      font-size: 2rem;
+      color: var(--color-primary);
+      opacity: 0.7;
+    }
+
+    /* ---------- Promo banner ---------- */
+    .promo-banner {
+      background: linear-gradient(135deg, rgba(255, 217, 0, 0.92), rgba(245, 197, 0, 0.82));
+      color: #121212;
+      padding: var(--space-4) var(--space-6);
+      border-radius: var(--radius-lg);
+      margin: var(--space-8) 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      box-shadow: var(--shadow-gold);
+      text-align: center;
+      transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .promo-banner:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+    }
+
+    .promo-banner p {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: var(--font-medium);
+      font-size: var(--text-lg);
+    }
+
+    .promo-banner .highlight {
+      font-weight: var(--font-bold);
+    }
+
+    .promo-banner i {
+      font-size: var(--text-xl);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 992px) {
       .graphs-container {
         grid-template-columns: 1fr;
+        gap: var(--space-6);
       }
-      h1 {
-        font-size: 2.2rem;
-      }
-      h2 {
-        font-size: 1.8rem;
+
+      .video-container {
+        height: 50vh;
+        min-height: 320px;
       }
     }
-    @media (max-width: 576px) {
+
+    @media (max-width: 768px) {
+      .container {
+        padding: var(--space-8) var(--space-4);
+      }
+
+      .page-title {
+        margin-bottom: var(--space-8);
+      }
+
       .video-container {
-        height: 40vh;
+        height: 42vh;
+        min-height: 260px;
       }
-      .welcome-text h2 {
-        font-size: 2.2rem;
+
+      .insights-cta-container {
+        max-width: 100%;
       }
+
+      .insights-cta {
+        padding: var(--space-6) var(--space-5);
+        border-radius: var(--radius-xl);
+      }
+
+      .cta-content {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--space-4);
+      }
+
+      .cta-icon-box {
+        margin-bottom: var(--space-1);
+        width: 56px;
+        height: 56px;
+      }
+
+      .cta-text {
+        text-align: center;
+      }
+
+      .cta-status {
+        margin-left: 0;
+        margin-top: var(--space-2);
+      }
+
+      .tips-grid {
+        gap: var(--space-4);
+        margin: var(--space-8) 0;
+      }
+
+      .card {
+        padding: var(--space-5);
+      }
+
+      .card h2 {
+        font-size: var(--text-xl);
+      }
+
+      .chart-wrap {
+        height: 250px;
+      }
+
+      .promo-banner {
+        padding: var(--space-4);
+      }
+
       .promo-banner p {
-        font-size: 0.9rem;
+        font-size: var(--text-base);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .video-container {
+        height: 36vh;
+        min-height: 220px;
+      }
+
+      .chart-wrap {
+        height: 220px;
+      }
+
+      .slide-nav {
+        bottom: var(--space-5);
       }
     }
   </style>
 </head>
 <body>
-  <!-- Navigation Bar -->
-  <div class="navbar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <nav class="navbar" aria-label="Primary">
     <div>
-      <img src="logo.png" alt="Logo">
+      <a href="dashboard.html" aria-label="PennyWise home">
+        <img src="logo.png" alt="PennyWise logo">
+      </a>
     </div>
     <div class="navbar-links">
-      <div class="plus-button">
+      <div class="plus-button" title="Add a goal">
         +
         <div class="dropdown-menu">
           <a href="wish.html">My Wish</a>
@@ -510,103 +635,775 @@
       </div>
       <a href="dashboard.html">Home</a>
       <a href="BudgetTrack.html">Track</a>
-      <a href="Recharge.html">Recharge</a>
-      <a href="about.html">About Us</a>
+      <a href="recharge.html">Recharge</a>
+      <a href="About.html">About Us</a>
       <div class="profile-dropdown">
         <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="pfp.png" alt="Profile">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
         </div>
         <div class="profile-menu">
           <a href="pf.html">Profile</a>
-          <a href="login.html">Logout</a>
+          <a href="Login.html">Logout</a>
         </div>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <!-- Enhanced Video Section -->
-  <div class="video-container">
-    <video autoplay muted loop playsinline>
-      <source src="dash.mp4" type="video/mp4">
-      Your browser does not support the video tag.
-    </video>
-    <div class="welcome-overlay">
-      <div class="welcome-slideshow">
-        <!-- Welcome Slide -->
-        <div class="slide active">
-          <div class="welcome-text">
-            <h2>Welcome, <span id="First"></span></h2>
-            <p class="welcome-subtext">Take control of your finances with our intuitive budget tracking tools and insights</p>
+  <main id="main-content">
+    <div class="video-container">
+      <video autoplay muted loop playsinline preload="metadata" poster="logo.png" id="heroVideo">
+        <source src="dash.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <div class="welcome-overlay">
+        <div class="welcome-slideshow">
+          <div class="slide active">
+            <div class="welcome-text">
+              <h2>Welcome, <span id="First"></span></h2>
+              <p class="welcome-subtext">Take control of your finances with our intuitive budget tracking tools and insights</p>
+            </div>
+          </div>
+
+          <div class="slide">
+            <div class="welcome-text">
+              <h2>Today's Market</h2>
+              <p class="welcome-subtext" id="stock-info">Loading market data...</p>
+              <div class="stock-graph">
+                <canvas id="stockChart"></canvas>
+              </div>
+            </div>
           </div>
         </div>
-        
-        <!-- Stock Slide -->
-        <div class="slide">
-          <div class="welcome-text">
-            <h2>Today's Market</h2>
-            <p class="welcome-subtext" id="stock-info">Loading market data...</p>
-            <div class="stock-graph">
-              <canvas id="stockChart"></canvas>
+
+        <div class="slide-nav" role="tablist" aria-label="Dashboard highlights">
+          <button class="dot active" data-slide="0" aria-label="Welcome" role="tab" aria-selected="true"></button>
+          <button class="dot" data-slide="1" aria-label="Today's market" role="tab" aria-selected="false"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <h1 class="page-title">Your Financial Overview</h1>
+
+      <div class="insights-cta-container">
+        <a href="monthly_review.html" class="insights-cta">
+          <div class="cta-content">
+            <div class="cta-icon-box" aria-hidden="true">
+              <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="cta-text">
+              <h3 id="cta-title">See Your Last Month's Recap!</h3>
+              <p id="monthly-summary-teaser">Tap here for personalized suggestions and key takeaways.</p>
+            </div>
+            <div id="cta-status" class="cta-status status-neutral" role="status">
+              <i class="fas fa-arrow-down"></i> 0.0%
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="tips-grid pw-stagger">
+        <div class="tip-box">
+          <h3>Track Weekly</h3>
+          <p>Review your expenses weekly to stay in control and avoid surprises at the end of the month.</p>
+        </div>
+        <div class="tip-box">
+          <h3>Set Realistic Goals</h3>
+          <p>Set achievable financial goals that align with your income and lifestyle to stay motivated.</p>
+        </div>
+        <div class="tip-box">
+          <h3>Use Cash Envelopes</h3>
+          <p>Allocate physical cash for flexible spending categories to naturally limit overspending.</p>
+        </div>
+        <div class="tip-box">
+          <h3>Automate Savings</h3>
+          <p>Make saving effortless by setting up automatic transfers right after payday.</p>
+        </div>
+      </div>
+
+      <div class="graphs-container">
+        <div class="card">
+          <h2>Overall Budget Summary</h2>
+          <p class="card-sub">Here's how you've allocated your budget this month</p>
+          <div class="chart-wrap">
+            <canvas id="pieChart" role="img" aria-label="Doughnut chart showing budget allocation across spending, goal savings and unallocated income"></canvas>
+            <div class="chart-empty" id="pieEmpty">
+              <i class="fas fa-chart-pie" aria-hidden="true"></i>
+              <span>No budget data yet</span>
+              <a class="btn btn-primary btn-sm" href="detail.html">Set up your budget</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Spending by Category</h2>
+          <p class="card-sub">Breakdown of your expenses across different categories</p>
+          <div class="chart-wrap">
+            <canvas id="barChart" role="img" aria-label="Bar chart comparing budgeted versus actual spending per category"></canvas>
+            <div class="chart-empty" id="barEmpty">
+              <i class="fas fa-chart-bar" aria-hidden="true"></i>
+              <span>No spending data yet</span>
+              <a class="btn btn-primary btn-sm" href="BudgetTrack.html">Start tracking</a>
             </div>
           </div>
         </div>
       </div>
-      
-      <!-- Navigation Dots -->
-      <div class="slide-nav">
-        <div class="dot active" data-slide="0"></div>
-        <div class="dot" data-slide="1"></div>
+
+      <div class="promo-banner">
+        <i class="fas fa-lightbulb" aria-hidden="true"></i>
+        <p> <span class="highlight">Short-term wishes or long-term ambitions?</span> Click the + to map out your savings path now! + </p>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- Budget Content -->
-  <div class="container">
-    <h1>Your Financial Overview</h1>
-    
-    <!-- Tips Grid -->
-    <div class="tips-grid">
-      <div class="tip-box">
-        <h3>Track Weekly</h3>
-        <p>Review your expenses weekly to stay in control and avoid surprises at the end of the month.</p>
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About PennyWise</h3>
+        <p>
+          Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.
+        </p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+        </div>
       </div>
-      <div class="tip-box">
-        <h3>Set Realistic Goals</h3>
-        <p>Set achievable financial goals that align with your income and lifestyle to stay motivated.</p>
+
+      <div>
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="dashboard.html">Home</a></li>
+          <li><a href="BudgetTrack.html">Track Budget</a></li>
+          <li><a href="recharge.html">Recharge</a></li>
+          <li><a href="About.html">About Us</a></li>
+          <li><a href="Login.html">Login/Signup</a></li>
+        </ul>
       </div>
-      <div class="tip-box">
-        <h3>Use Cash Envelopes</h3>
-        <p>Allocate physical cash for flexible spending categories to naturally limit overspending.</p>
+
+      <div>
+        <h3>Contact Us</h3>
+        <ul>
+          <li>
+            <span class="footer-contact">
+              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+              <span>123 Financial Street, Money City, MC 12345</span>
+            </span>
+          </li>
+          <li>
+            <span class="footer-contact">
+              <i class="fas fa-phone-alt" aria-hidden="true"></i>
+              <span>+91 0123456789</span>
+            </span>
+          </li>
+          <li>
+            <span class="footer-contact">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              <span>pennywisecorps@gmail.com</span>
+            </span>
+          </li>
+        </ul>
       </div>
-      <div class="tip-box">
-        <h3>Automate Savings</h3>
-        <p>Make saving effortless by setting up automatic transfers right after payday.</p>
+
+      <div>
+        <h3>Newsletter</h3>
+        <p>Subscribe to our newsletter for financial tips and updates.</p>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="Your email" required
+                   data-pw-type="email" data-pw-message="Enter a valid email address.">
+          </div>
+          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+          </button>
+        </form>
       </div>
     </div>
 
-    <!-- Budget Cards in Two Columns -->
-    <div class="graphs-container">
-      <div class="card">
-        <h2>Overall Budget Summary</h2>
-        <p>Here's how you've allocated your budget this month</p>
-        <canvas id="pieChart"></canvas>
-      </div>
-
-      <div class="card">
-        <h2>Spending by Category</h2>
-        <p>Breakdown of your expenses across different categories</p>
-        <canvas id="barChart"></canvas>
+    <div class="footer-bottom">
+      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Sitemap</a>
       </div>
     </div>
+  </footer>
 
-    <!-- Promo Banner (moved below graphs) -->
-    <div class="promo-banner">
-      <p> <span class="highlight">Short-term wishes or long-term ambitions?</span> Click the + to map out your savings path now! + </p>
-    </div>
-  </div>
-
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/pw-ui.js"></script>
   <script>
-    // Navbar shrink on scroll
+    // Supabase Configuration
+    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1TJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let userId = null;
+    let totalSalary = 0;
+    let totalBudgeted = 0;
+    let totalSpent = 0;
+    let totalGoalSavings = 0;
+    let categoryData = [];
+
+    // Semantic chart palette — reuses the existing PennyWise brand colours.
+    const CHART_COLORS = {
+      spent: '#ff3366',
+      spentHover: '#ff5c8a',
+      savings: '#FFD700',
+      savingsHover: '#ffeb3b',
+      remaining: '#4CAF50',
+      remainingHover: '#66bb6a',
+      budgeted: '#ff3366',
+      actual: '#800022'
+    };
+
+    // --- Custom Chart.js plugins (no extra dependency) ---
+
+    // Draws the monthly salary in the centre of the doughnut chart.
+    const doughnutCenterText = {
+      id: 'doughnutCenterText',
+      afterDraw(chart, args, opts) {
+        if (chart.config.type !== 'doughnut') return;
+        const value = opts && opts.value;
+        if (value === undefined || value === null) return;
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const x = (chartArea.left + chartArea.right) / 2;
+        const y = (chartArea.top + chartArea.bottom) / 2;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = '#f5f5f5';
+        ctx.font = "600 22px 'Poppins', sans-serif";
+        ctx.fillText(opts.currencyPrefix + Number(value).toLocaleString('en-IN'), x, y - 8);
+
+        ctx.fillStyle = '#adb5bd';
+        ctx.font = "400 12px 'Poppins', sans-serif";
+        ctx.fillText(opts.label || 'Monthly Salary', x, y + 16);
+        ctx.restore();
+      }
+    };
+
+    // Draws value labels on top of bars for quick scanning.
+    const barValueLabels = {
+      id: 'barValueLabels',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || !opts.enabled) return;
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = "500 11px 'Poppins', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+
+        chart.data.datasets.forEach((dataset, di) => {
+          const meta = chart.getDatasetMeta(di);
+          if (meta.hidden) return;
+          meta.data.forEach((bar, i) => {
+            const raw = dataset.data[i];
+            if (!raw) return;
+            ctx.fillStyle = di === 0 ? '#ff5c8a' : '#adb5bd';
+            ctx.fillText('₹' + Number(raw).toLocaleString('en-IN', { maximumFractionDigits: 0 }), bar.x, bar.y - 4);
+          });
+        });
+        ctx.restore();
+      }
+    };
+
+    if (window.Chart) {
+      Chart.register(doughnutCenterText, barValueLabels);
+      Chart.defaults.font.family = "'Poppins', sans-serif";
+      Chart.defaults.color = '#adb5bd';
+    }
+
+    // --- Core Dashboard Functions (Custom Logic for Charts) ---
+    async function loadDashboardData() {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return; // Handled by global navigation
+        userId = user.id;
+
+        // 1. Fetch Profile Data (Name, Salary, PFP)
+        const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('first_name, salary, avatar_base64')
+            .eq('id', userId)
+            .single();
+
+        if (profileError && profileError.code !== 'PGRST116') {
+            console.error("Error loading profile:", profileError.message);
+            PW.toastError("Could not load your profile. Some data may be missing.");
+        }
+
+        totalSalary = parseFloat(profile?.salary) || 0;
+
+        // 2. FETCH MONTHLY SUMMARY TEASER (PEEK UI)
+        const today = new Date();
+        // Determine the start of the last *complete* month
+        const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        const monthYearString = `${lastMonth.getFullYear()}-${String(lastMonth.getMonth() + 1).padStart(2, '0')}-01`;
+        const lastMonthName = lastMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+        // Update CTA card title
+        document.getElementById('cta-title').textContent = `See Your ${lastMonthName} Recap!`;
+
+        const { data: summary, error: summaryError } = await supabase
+            .from('MonthlySummaries')
+            .select('comparison_percent, primary_category')
+            .eq('user_id', userId)
+            .eq('month_year', monthYearString)
+            .single();
+
+        if (summaryError && summaryError.code !== 'PGRST116') {
+            console.error("Error loading monthly summary:", summaryError.message);
+        }
+
+        const teaserEl = document.getElementById('monthly-summary-teaser');
+        const statusEl = document.getElementById('cta-status');
+
+        if (summary && summary.comparison_percent !== undefined) {
+            const percent = Math.abs(summary.comparison_percent).toFixed(1);
+
+            statusEl.classList.remove('status-positive', 'status-negative', 'status-neutral');
+
+            if (summary.comparison_percent < 0) {
+                // Spent less
+                statusEl.classList.add('status-positive');
+                statusEl.innerHTML = `<i class="fas fa-arrow-down"></i> ${percent}% Saved`;
+                teaserEl.textContent = `Excellent! You spent less on ${summary.primary_category || 'everything'} last month.`;
+            } else if (summary.comparison_percent > 0) {
+                // Spent more
+                statusEl.classList.add('status-negative');
+                statusEl.innerHTML = `<i class="fas fa-arrow-up"></i> ${percent}% More`;
+                teaserEl.textContent = `Warning: Your ${summary.primary_category || 'spending'} spiked! Tap for details.`;
+            } else {
+                // Spent the same
+                statusEl.classList.add('status-positive');
+                statusEl.innerHTML = `<i class="fas fa-check"></i> Steady`;
+                teaserEl.textContent = `Spending was consistent. Click to dive into the details!`;
+            }
+        } else {
+            // No summary data yet
+            statusEl.classList.remove('status-positive', 'status-negative');
+            statusEl.classList.add('status-neutral');
+            statusEl.innerHTML = `<i class="fas fa-eye"></i> New`;
+            document.getElementById('cta-title').textContent = 'Monthly Review Ready!';
+            teaserEl.textContent = 'Log your first month of expenses to generate your recap!';
+        }
+        // END OF MONTHLY SUMMARY TEASER LOGIC
+
+        // 3. Fetch Budget Data (Used for Charts)
+        const { data: budgets, error: budgetError } = await supabase
+            .from('budgets')
+            .select('category, amount, spent')
+            .eq('user_id', userId)
+            .order('category', { ascending: true });
+
+        if (budgetError) {
+            console.error("Error loading budgets:", budgetError.message);
+            PW.toastError("Could not load your budget data.");
+            return;
+        }
+
+        // Process Budget Data
+        categoryData = budgets || [];
+        totalBudgeted = categoryData.reduce((sum, item) => sum + (item.amount || 0), 0);
+        totalSpent = categoryData.reduce((sum, item) => sum + (item.spent || 0), 0);
+
+        // Extract Goal Savings separately
+        const goalSavingsItem = categoryData.find(c => c.category === 'Goal Savings');
+        totalGoalSavings = goalSavingsItem ? goalSavingsItem.spent : 0;
+
+        // After loading data, initialize custom chart logic
+        initializeCharts();
+        showSlide(0); // Activate first slide after data load
+    }
+
+    // --- Chart Initialization (Updated to use Supabase global variables) ---
+    let pieChartInstance, barChartInstance;
+
+    function initializeCharts() {
+        // Destroy existing charts if they exist (prevents errors on re-initialization)
+        if (pieChartInstance) pieChartInstance.destroy();
+        if (barChartInstance) barChartInstance.destroy();
+
+        const pieEmpty = document.getElementById('pieEmpty');
+        const barEmpty = document.getElementById('barEmpty');
+        const hasBudgets = categoryData.length > 0;
+
+        pieEmpty.classList.toggle('is-visible', !hasBudgets);
+        barEmpty.classList.toggle('is-visible', !hasBudgets);
+
+        // --- Data Preparation ---
+        const nonGoalSpent = totalSpent - totalGoalSavings;
+        const remainingIncome = totalSalary - totalBudgeted;
+
+        // Pie Chart - Showing Income Allocation
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        pieChartInstance = new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Total Spent (Non-Goal)', 'Goal Savings', 'Total Unallocated Income'],
+                datasets: [{
+                    data: [
+                        Math.max(0, nonGoalSpent),
+                        Math.max(0, totalGoalSavings),
+                        Math.max(0, remainingIncome)
+                    ],
+                    backgroundColor: [CHART_COLORS.spent, CHART_COLORS.savings, CHART_COLORS.remaining],
+                    borderWidth: 2,
+                    borderColor: '#1a1a1a',
+                    hoverBackgroundColor: [CHART_COLORS.spentHover, CHART_COLORS.savingsHover, CHART_COLORS.remainingHover],
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                animation: {
+                    animateRotate: true,
+                    duration: 1200,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#e2e6ea',
+                            font: { family: 'Poppins', size: 13, weight: '500' },
+                            padding: 18,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 9
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(18,18,18,0.95)',
+                        borderColor: '#b3003c',
+                        borderWidth: 1,
+                        titleColor: '#ffffff',
+                        bodyColor: '#e2e6ea',
+                        padding: 12,
+                        cornerRadius: 10,
+                        displayColors: true,
+                        usePointStyle: true,
+                        bodyFont: { family: 'Poppins', size: 13 },
+                        titleFont: { family: 'Poppins', size: 14, weight: '600' },
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const percentage = totalSalary > 0 ? Math.round((value / totalSalary) * 100) : 0;
+                                return `${label}: ₹${value.toFixed(2)} (${percentage}%)`;
+                            }
+                        }
+                    },
+                    doughnutCenterText: {
+                        value: totalSalary,
+                        currencyPrefix: '₹',
+                        label: 'Monthly Salary'
+                    }
+                }
+            }
+        });
+
+        // Bar Chart - Showing Budget vs Actual Spending by Category
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        barChartInstance = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: categoryData.map(c => c.category),
+                datasets: [{
+                    label: 'Budgeted',
+                    data: categoryData.map(c => c.amount),
+                    backgroundColor: CHART_COLORS.budgeted,
+                    borderColor: '#1a1a1a',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    hoverBackgroundColor: CHART_COLORS.spentHover
+                },
+                {
+                    label: 'Spent',
+                    data: categoryData.map(c => c.spent),
+                    backgroundColor: CHART_COLORS.actual,
+                    borderColor: '#1a1a1a',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    hoverBackgroundColor: '#660022'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1200,
+                    easing: 'easeOutQuart'
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: {
+                            color: '#b8bfc7',
+                            font: { family: 'Poppins', size: 12 },
+                            maxRotation: 0,
+                            autoSkip: true
+                        }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.07)' },
+                        border: { display: false },
+                        ticks: {
+                            color: '#b8bfc7',
+                            font: { family: 'Poppins', size: 12 },
+                            callback: function(value) { return '₹' + value.toLocaleString('en-IN'); }
+                        },
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            color: '#e2e6ea',
+                            font: { family: 'Poppins', size: 13, weight: '500' },
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 9,
+                            padding: 16
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(18,18,18,0.95)',
+                        borderColor: '#b3003c',
+                        borderWidth: 1,
+                        titleColor: '#ffffff',
+                        bodyColor: '#e2e6ea',
+                        padding: 12,
+                        cornerRadius: 10,
+                        displayColors: true,
+                        usePointStyle: true,
+                        bodyFont: { family: 'Poppins', size: 13 },
+                        titleFont: { family: 'Poppins', size: 14, weight: '600' },
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                return `${label}: ₹${Number(context.raw || 0).toLocaleString('en-IN')}`;
+                            }
+                        }
+                    },
+                    barValueLabels: { enabled: true }
+                }
+            }
+        });
+    }
+
+    // --- Slideshow/Stock Data Functions ---
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let slideInterval;
+
+    function showSlide(index) {
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => {
+            dot.classList.remove('active');
+            dot.setAttribute('aria-selected', 'false');
+        });
+
+        slides[index].classList.add('active');
+        dots[index].classList.add('active');
+        dots[index].setAttribute('aria-selected', 'true');
+        currentSlide = index;
+
+        // If showing stock slide, fetch data
+        if (index === 1 && !window.stockDataFetched) {
+            fetchStockData();
+        }
+    }
+
+    function nextSlide() {
+        const nextIndex = (currentSlide + 1) % slides.length;
+        showSlide(nextIndex);
+    }
+
+    function startSlideShow() {
+        if (slideInterval) clearInterval(slideInterval);
+        slideInterval = setInterval(nextSlide, 10000); // Change every 10 seconds
+    }
+
+    // Dot navigation
+    dots.forEach(dot => {
+        dot.addEventListener('click', function() {
+            clearInterval(slideInterval);
+            showSlide(parseInt(this.dataset.slide));
+            startSlideShow();
+        });
+    });
+
+    // Keyboard navigation for the hero slideshow
+    document.querySelector('.welcome-slideshow')?.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { clearInterval(slideInterval); showSlide((currentSlide + 1) % slides.length); startSlideShow(); }
+        if (e.key === 'ArrowLeft') { clearInterval(slideInterval); showSlide((currentSlide - 1 + slides.length) % slides.length); startSlideShow(); }
+    });
+
+    // Pause autoplay while the user is interacting with the hero
+    const hero = document.querySelector('.video-container');
+    if (hero) {
+        hero.addEventListener('mouseenter', function () { if (slideInterval) clearInterval(slideInterval); });
+        hero.addEventListener('mouseleave', function () { startSlideShow(); });
+    }
+
+    // Stock data fetching and chart
+    async function fetchStockData() {
+        document.getElementById('stock-info').textContent = 'Live market data feature is ready to be connected!';
+        createStockChart(['01/01', '01/02', '01/03', '01/04'], [100, 105, 102, 108]);
+        window.stockDataFetched = true;
+    }
+
+    function createStockChart(dates, prices) {
+      const ctx = document.getElementById('stockChart').getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+      gradient.addColorStop(0, 'rgba(255, 51, 102, 0.6)');
+      gradient.addColorStop(1, 'rgba(179, 0, 60, 0.1)');
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: dates,
+          datasets: [{
+            label: 'Price',
+            data: prices,
+            borderColor: '#ff3366',
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: '#ff3366',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(18,18,18,0.95)',
+              borderColor: '#b3003c',
+              borderWidth: 1,
+              titleColor: '#ffffff',
+              bodyColor: '#e2e6ea',
+              padding: 10,
+              cornerRadius: 8,
+              titleFont: { family: 'Poppins', size: 13, weight: '600' },
+              bodyFont: { family: 'Poppins', size: 12 }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Poppins', size: 11 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.07)' }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Poppins', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // --- Overriding Global Init with Custom Dashboard Init ---
+    async function dashboardInit() {
+        await initializeGlobalNavigation(); // Run Auth & Nav setup first
+
+        // Manually run custom dashboard data load after global init
+        await loadDashboardData();
+
+        startSlideShow();
+    }
+
+    // Call init on DOM load, but global navigation handler ensures auth check runs first.
+    document.addEventListener("DOMContentLoaded", dashboardInit);
+
+    // --- REUSABLE GLOBAL NAVIGATION SCRIPT ---
+    const initializeGlobalNavigation = async () => {
+        const profilePicEl = document.getElementById('profilePicture');
+        const plusButton = document.querySelector('.plus-button');
+        const profileDropdown = document.querySelector('.profile-dropdown');
+        const logoutLink = document.querySelector('.profile-menu a[href="Login.html"]');
+        const nameDisplayEl = document.getElementById('First');
+
+        const { data: { user } } = await supabase.auth.getUser();
+
+        // 1. AUTHENTICATION CHECK & REDIRECT
+        if (!user) {
+            const path = window.location.pathname;
+            if (path.includes('dashboard') || path.includes('pf') || path.includes('BudgetTrack') || path.includes('recharge') || path.includes('wish') || path.includes('aspiration')) {
+                window.location.href = "Login.html";
+            }
+            return;
+        }
+
+        // 2. FETCH PROFILE DATA
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('first_name, avatar_base64')
+            .eq('id', user.id)
+            .single();
+
+        // 3. UPDATE UI (PFP & NAME)
+        if (profile) {
+            if (nameDisplayEl) {
+                nameDisplayEl.textContent = profile.first_name || 'User';
+            }
+
+            if (profilePicEl) {
+                if (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+                    profilePicEl.src = profile.avatar_base64;
+                } else {
+                    profilePicEl.src = 'PFP.png';
+                }
+            }
+        }
+
+        // 4. DROPDOWN & LOGOUT LOGIC
+        if (plusButton) {
+            plusButton.addEventListener('click', e => {
+                e.stopPropagation();
+                plusButton.classList.toggle('active');
+                profileDropdown?.classList.remove('active');
+            });
+        }
+
+        if (profileDropdown) {
+            profileDropdown.addEventListener('click', e => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('active');
+                plusButton?.classList.remove('active');
+            });
+        }
+
+        document.addEventListener('click', () => {
+            if (plusButton) plusButton.classList.remove('active');
+            if (profileDropdown) profileDropdown.classList.remove('active');
+        });
+
+        if (logoutLink) {
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = "Login.html";
+            });
+        }
+    };
+
+    // 5. SHRINK ON SCROLL (RETAINED)
     window.addEventListener('scroll', function() {
       var navbar = document.querySelector('.navbar');
       if (window.scrollY > 50) {
@@ -616,452 +1413,21 @@
       }
     });
 
-    // Get user info from localStorage (from SignUp.html)
-    document.addEventListener('DOMContentLoaded', function() {
-      try {
-        const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-        const firstName = userInfo?.firstName || userInfo?.first || 'User';
-        document.getElementById('First').textContent = firstName;
-      } catch (e) {
-        document.getElementById('First').textContent = 'User';
-        console.error('Error reading userInfo:', e);
-      }
-
-      // Load profile picture from localStorage
-      const profilePic = document.getElementById('profilePicture');
-      
-      // Check if profileData exists in localStorage and has a profilePicture
-      try {
-        const profileData = JSON.parse(localStorage.getItem('profileData'));
-        if (profileData && profileData.profilePicture) {
-          profilePic.src = profileData.profilePicture;
-        }
-      } catch (e) {
-        console.error('Error parsing profile data from localStorage:', e);
-      }
-
-      // Initialize charts with data from multiple pages
-      initializeCharts();
-      
-      // Plus button functionality
-      const plusButton = document.querySelector('.plus-button');
-      plusButton.addEventListener('click', function(e) {
-        e.stopPropagation(); // Prevent immediate document click
-        this.classList.toggle('active');
-      });
-      
-      // Profile dropdown functionality
-      const profileDropdown = document.querySelector('.profile-dropdown');
-      profileDropdown.addEventListener('click', function(e) {
-        e.stopPropagation();
-        this.classList.toggle('active');
-      });
-      
-      // Close dropdowns when clicking outside
-      document.addEventListener('click', function() {
-        plusButton.classList.remove('active');
-        profileDropdown.classList.remove('active');
-      });
-    });
-    function initializeCharts() {
-  // Get data from different pages
-  const salary = parseFloat(localStorage.getItem('monthlySalary')) || 0; // From BudgetTrack.html
-  const savingsAmount = parseFloat(localStorage.getItem('savings')) || 0; // From BudgetTrack.html
-  const budgetData = JSON.parse(localStorage.getItem('budgetData')) || []; // From BudgetTrack.html
-  const expenseData = JSON.parse(localStorage.getItem('expenseData')) || []; // From BudgetTrack.html
-  
-  // Calculate totals
-  let totalBudget = 0;
-  let totalSpent = 0;
-  const categoryData = [];
-  
-  // Process budget allocations from BudgetTrack.html
-  if (budgetData.length > 0) {
-    totalBudget = budgetData.reduce((sum, item) => sum + (item.amount || 0), 0);
-    
-    // Create category data structure
-    budgetData.forEach(item => {
-      categoryData.push({
-        name: item.category,
-        budget: item.amount || 0,
-        spent: item.spent || 0 // Initialize with spent amount from budgetData
-      });
-    });
-  }
-  
-  // Process expenses from BudgetTrack.html
-  if (expenseData.length > 0) {
-    // Calculate total spent
-    totalSpent = expenseData.reduce((sum, item) => sum + (item.amount || 0), 0);
-    
-    // Map expenses to categories
-    expenseData.forEach(expense => {
-      const category = categoryData.find(cat => cat.name === expense.category);
-      if (category) {
-        category.spent += expense.amount || 0;
-      } else {
-        // If category doesn't exist in budget, add it
-        categoryData.push({
-          name: expense.category,
-          budget: 0,
-          spent: expense.amount || 0
-        });
-      }
-    });
-  }
-  
-  // Calculate remaining budget (considering salary as total possible budget)
-  const remainingBudget = salary - totalSpent - savingsAmount;
-  
-  // Pie Chart - Showing Income Allocation
-  const pieCtx = document.getElementById('pieChart').getContext('2d');
-  new Chart(pieCtx, {
-    type: 'doughnut',
-    data: {
-      labels: ['Expenses', 'Savings', 'Remaining'],
-      datasets: [{
-        data: [totalSpent, savingsAmount, Math.max(0, remainingBudget)],
-        backgroundColor: ['#ff3366', '#FFD700', '#4d0019'],
-        borderWidth: 0,
-        hoverBackgroundColor: ['#ff5c8a', '#ffeb3b', '#660022']
-      }]
-    },
-    options: {
-      cutout: '70%',
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { 
-            color: '#fff',
-            font: {
-              family: 'Poppins',
-              size: 14
-            },
-            padding: 20
-          }
-        },
-        tooltip: {
-          bodyFont: {
-            family: 'Poppins',
-            size: 14
-          },
-          titleFont: {
-            family: 'Poppins',
-            size: 16,
-            weight: 'bold'
-          },
-          callbacks: {
-            label: function(context) {
-              const label = context.label || '';
-              const value = context.raw || 0;
-              const percentage = Math.round((value / salary) * 100);
-              return `${label}: ₹${value.toFixed(2)} (${percentage}%)`;
-            }
-          }
-        }
-      }
-    }
-  });
-
-  // Bar Chart - Showing Budget vs Actual Spending
-  const barCtx = document.getElementById('barChart').getContext('2d');
-  new Chart(barCtx, {
-    type: 'bar',
-    data: {
-      labels: categoryData.map(c => c.name),
-      datasets: [{
-        label: 'Budgeted',
-        data: categoryData.map(c => c.budget),
-        backgroundColor: '#ff3366',
-        borderColor: '#1a1a1a',
-        borderWidth: 1,
-        borderRadius: 6,
-        hoverBackgroundColor: '#ff5c8a'
-      },
-      {
-        label: 'Spent',
-        data: categoryData.map(c => c.spent),
-        backgroundColor: '#800022',
-        borderColor: '#1a1a1a',
-        borderWidth: 1,
-        borderRadius: 6,
-        hoverBackgroundColor: '#660022'
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        x: {
-          grid: {
-            display: false
-          },
-          ticks: { 
-            color: '#ddd',
-            font: {
-              family: 'Poppins'
-            }
-          }
-        },
-        y: {
-          grid: {
-            color: 'rgba(255,255,255,0.1)'
-          },
-          ticks: { 
-            color: '#ddd',
-            font: {
-              family: 'Poppins'
-            }
-          }
-        }
-      },
-      plugins: {
-        legend: {
-          labels: {
-            color: '#fff',
-            font: {
-              family: 'Poppins'
-            }
-          }
-        },
-        tooltip: {
-          bodyFont: {
-            family: 'Poppins',
-            size: 14
-          },
-          titleFont: {
-            family: 'Poppins',
-            size: 16,
-            weight: 'bold'
-          }
-        }
-      }
-    }
-  });
-}
-
-    // Rest of your existing slideshow and stock chart code remains unchanged...
-    // Slideshow functionality
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.slide');
-    const dots = document.querySelectorAll('.dot');
-    let slideInterval;
-
-    function showSlide(index) {
-      slides.forEach(slide => slide.classList.remove('active'));
-      dots.forEach(dot => dot.classList.remove('active'));
-      
-      slides[index].classList.add('active');
-      dots[index].classList.add('active');
-      currentSlide = index;
-      
-      // If showing stock slide, fetch data
-      if (index === 1 && !window.stockDataFetched) {
-        fetchStockData();
-      }
+    // Respect reduced-motion preference: pause decorative video and skip autoplay.
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const heroVideo = document.getElementById('heroVideo');
+      if (heroVideo) heroVideo.pause();
     }
 
-    function nextSlide() {
-      const nextIndex = (currentSlide + 1) % slides.length;
-      showSlide(nextIndex);
-    }
-
-    // Start auto-sliding
-    function startSlideShow() {
-      slideInterval = setInterval(nextSlide, 10000); // Change every 10 seconds
-    }
-
-    // Dot navigation
-    dots.forEach(dot => {
-      dot.addEventListener('click', function() {
-        clearInterval(slideInterval);
-        showSlide(parseInt(this.dataset.slide));
-        startSlideShow();
-      });
+    // Newsletter form — provide feedback instead of a silent page reload.
+    document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletterEmail');
+      if (!PW.validateControl(email)) return;
+      PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
+      email.value = '';
     });
 
-    // Initialize slideshow
-    startSlideShow();
-
-    // Stock data fetching and chart
-    async function fetchStockData() {
-      try {
-        // Using Alpha Vantage API (replace with your own API key)
-        const apiKey = 'YOUR_ALPHA_VANTAGE_API_KEY'; // Get free key from https://www.alphavantage.co/
-        const response = await fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=MSFT&apikey=${apiKey}`);
-        const data = await response.json();
-        
-        if (data['Time Series (Daily)']) {
-          window.stockDataFetched = true;
-          const timeSeries = data['Time Series (Daily)'];
-          const dates = Object.keys(timeSeries).slice(0, 10).reverse(); // Last 10 days
-          const closes = dates.map(date => parseFloat(timeSeries[date]['4. close']));
-          
-          // Update stock info
-          const latest = closes[closes.length - 1];
-          const previous = closes[closes.length - 2];
-          const change = ((latest - previous) / previous * 100).toFixed(2);
-          const changeText = change >= 0 ? `+${change}%` : `${change}%`;
-          
-          document.getElementById('stock-info').innerHTML = `
-            Microsoft (MSFT): $${latest.toFixed(2)} 
-            <span style="color: ${change >= 0 ? '#4CAF50' : '#f44336'}">${changeText}</span>
-          `;
-          
-          // Create stock chart
-          createStockChart(dates, closes);
-        } else {
-          document.getElementById('stock-info').textContent = 'Market data unavailable';
-        }
-      } catch (error) {
-        console.error('Error fetching stock data:', error);
-        document.getElementById('stock-info').textContent = 'Error loading market data';
-      }
-    }
-
-    function createStockChart(dates, prices) {
-      const ctx = document.getElementById('stockChart').getContext('2d');
-      const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-      gradient.addColorStop(0, 'rgba(255, 51, 102, 0.6)');
-      gradient.addColorStop(1, 'rgba(179, 0, 60, 0.1)');
-      
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: dates.map(date => date.split('-').slice(1).join('/')), // Format as MM/DD
-          datasets: [{
-            label: 'Price',
-            data: prices,
-            borderColor: '#ff3366',
-            backgroundColor: gradient,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              mode: 'index',
-              intersect: false,
-              bodyFont: { family: 'Poppins', size: 12 },
-              titleFont: { family: 'Poppins', size: 14, weight: 'bold' }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Poppins' } }
-            },
-            y: {
-              grid: { color: 'rgba(255,255,255,0.1)' },
-              ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Poppins' } }
-            }
-          }
-        }
-      });
-    }
   </script>
 </body>
-<!-- Footer Section -->
-<footer style="background-color: #0d0d0d; color: #f5f5f5; font-family: 'Poppins', sans-serif; padding: 50px 0 20px; border-top: 1px solid #b3003c;">
-  <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
-      
-      <!-- About Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          About PennyWise
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.
-        </p>
-        <div style="display: flex; gap: 15px;">
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-facebook"></i></a>
-          <a href="https://x.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-twitter"></i>
-          </a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-instagram"></i>
-          </a>
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-linkedin"></i></a>
-        </div>
-      </div>
-
-      <!-- Quick Links Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Quick Links
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 10px;"><a href="dashboard.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Home</a></li>
-          <li style="margin-bottom: 10px;"><a href="BudgetTrack.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Track Budget</a></li>
-          <li style="margin-bottom: 10px;"><a href="Recharge.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Recharge</a></li>
-          <li style="margin-bottom: 10px;"><a href="about.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">About Us</a></li>
-          <li style="margin-bottom: 10px;"><a href="login.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Login/Signup</a></li>
-        </ul>
-      </div>
-
-      <!-- Contact Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Contact Us
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 15px; display: flex; align-items: flex-start;">
-            <i class="fas fa-map-marker-alt" style="color: #ff3366; margin-right: 10px; margin-top: 3px;"></i>
-            <span style="color: #ddd;">123 Financial Street, Money City, MC 12345</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-phone-alt" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">+91 0123456789</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-envelope" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">pennywisecorps@gmail.com</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Newsletter Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Newsletter
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Subscribe to our newsletter for financial tips and updates.
-        </p>
-        <form style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
-          <input type="email" placeholder="Your email" 
-                 style="flex: 1; min-width: 200px; padding: 12px 15px; border: none; border-radius: 5px; font-family: 'Poppins', sans-serif;">
-          <button type="submit" 
-                  style="background-color: #ff3366; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;">
-            <i class="fas fa-paper-plane"></i>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Copyright -->
-    <div style="border-top: 1px solid #333; padding-top: 30px; text-align: center;">
-      <p style="color: #aaa; margin: 0 0 10px;">
-        &copy; 2025 PennyWise. All Rights Reserved.
-      </p>
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;">
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Privacy Policy</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Terms of Service</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Sitemap</a>
-      </div>
-    </div>
-
-  </div>
-</footer>
-
 </html>

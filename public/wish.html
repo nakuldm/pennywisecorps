@@ -3,312 +3,422 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Plan your wishlist and discover how much you need to save each month to afford it.">
   <title>My Wish | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
   <style>
-    :root {
-      --primary-color: #ff3366;
-      --secondary-color: #4CAF50;
-      --accent-color: #2196F3;
-      --dark-bg: #111;
-      --darker-bg: #000;
-      --light-text: #fff;
-      --border-color: #333;
-      --button-hover: #e02d5a;
-      --button-secondary: #3e8e41;
-      --button-accent: #0b7dda;
-    }
-    * { box-sizing: border-box; }
+    /* ==========================================================================
+       MY WISH — page-specific styles.
+       Shared navbar / footer / button / card / form primitives live in
+       components.css.
+       ========================================================================== */
     body {
       margin: 0;
-      background-color: var(--dark-bg);
-      color: var(--light-text);
-      font-family: 'Poppins', sans-serif;
+      background-color: var(--surface-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       min-height: 100vh;
-    }
-    /* NAVIGATION BAR */
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: var(--darker-bg);
-      padding: 20px 40px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      border-bottom: 1px solid var(--primary-color);
-      transition: all 0.5s ease;
-    }
-    .navbar img { height: 120px; transition: height 0.5s ease; }
-    .navbar-links { display: flex; gap: 15px; align-items: center; }
-    .navbar a {
-      color: var(--light-text);
-      text-decoration: none;
-      font-size: 18px;
-      transition: color 0.3s ease;
-    }
-    .navbar a:hover { color: var(--primary-color); }
-    .plus-button {
-      background-color: #FFD700;
-      color: #0d0d0d;
-      width: 36px; height: 36px;
-      border-radius: 8px;
-      display: flex; justify-content: center; align-items: center;
-      font-size: 22px; font-weight: bold; cursor: pointer;
-      position: relative; transition: all 0.3s ease;
-      margin-right: 5px;
-    }
-    .plus-button:hover { background-color: #ffeb3b; transform: scale(1.1); }
-    .dropdown-menu {
-      position: absolute; top:100%; left:0;
-      background-color:#1a1a1a; border-radius:8px;
-      padding:10px 0; min-width:180px;
-      box-shadow:0 8px 16px rgba(0,0,0,0.3);
-      opacity:0; visibility:hidden; transform:translateY(-10px);
-      transition:all 0.3s ease; z-index:1001;
-    }
-    .plus-button.active .dropdown-menu {
-      opacity:1; visibility:visible; transform:translateY(0);
-    }
-    .dropdown-menu a {
-      display:block; padding:10px 20px;
-      color:#f5f5f5; font-size:16px;
-      transition:padding-left 0.2s ease;
-    }
-    .dropdown-menu a:hover {
-      background-color:var(--primary-color); padding-left:25px;
-    }
-    .dropdown-menu a:first-child {
-      border-top-left-radius:8px; border-top-right-radius:8px;
-    }
-    .dropdown-menu a:last-child {
-      border-bottom-left-radius:8px; border-bottom-right-radius:8px;
-    }
-    .shrink { padding:10px 40px; }
-    .shrink img { height:90px; }
-
-    /* PROFILE PICTURE DROPDOWN */
-    .profile-dropdown {
-      position: relative;
-      margin-left: 10px;
-    }
-    .profile-pic-container {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border: 2px solid var(--primary-color);
-      transition: all 0.3s ease;
-      background-color: #333;
-    }
-    .profile-pic {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .profile-pic-container:hover {
-      transform: scale(1.1);
-      border-color: #ffeb3b;
-    }
-    .profile-menu {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 150px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .profile-dropdown.active .profile-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .profile-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .profile-menu a:hover {
-      background-color: var(--primary-color);
-      color: white;
-      padding-left: 25px;
     }
 
     .container {
-      max-width:800px;
-      margin:60px auto;
-      padding:30px;
-      background-color:var(--darker-bg);
-      border-radius:10px;
-      box-shadow:0 0 15px rgba(0,0,0,0.5);
-      border:1px solid var(--border-color);
+      max-width: 900px;
+      margin: var(--space-10) auto;
+      padding: var(--space-8);
+      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-subtle);
     }
 
+    /* ---------- Hero ---------- */
     .hero-text {
-      text-align:center; margin-bottom:30px;
+      text-align: center;
+      margin-bottom: var(--space-8);
     }
+
     .hero-text h1 {
-      color:var(--primary-color); font-size:2.5rem; margin-bottom:15px;
+      color: var(--color-primary);
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      margin-bottom: var(--space-4);
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-tight);
+      animation: pw-slide-up var(--transition-slow) both;
     }
+
     .hero-text p {
-      color:#ccc; font-size:1.1rem; line-height:1.6; margin-bottom:25px;
+      color: var(--text-muted);
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-6);
+      animation: pw-slide-up var(--transition-slow) 80ms both;
+    }
+
+    .hero-text p .highlight {
+      color: var(--color-primary);
+      font-weight: var(--font-semibold);
     }
 
     .plan-btn {
-      background-color:var(--primary-color);
-      color:white;
-      padding:14px 30px;
-      font-size:1.1rem;
-      font-weight:600;
-      border:none;
-      border-radius:8px;
-      cursor:pointer;
-      transition:all 0.3s ease;
-      margin:0 auto 30px;
-      display:block;
-      box-shadow:0 4px 6px rgba(0,0,0,0.1);
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+      color: #ffffff;
+      padding: var(--space-3) var(--space-8);
+      font-size: var(--text-md);
+      font-weight: var(--font-semibold);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast);
+      margin: 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      box-shadow: var(--shadow-primary-sm);
+      min-height: var(--touch-target);
+      animation: pw-slide-up var(--transition-slow) 160ms both;
     }
+
     .plan-btn:hover {
-      background-color:var(--button-hover);
-      transform:translateY(-2px);
-      box-shadow:0 6px 8px rgba(0,0,0,0.15);
+      background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-primary-md);
+    }
+
+    .plan-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* ---------- Form ---------- */
+    .wish-form {
+      display: none;
+      background: var(--surface-sunken);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-8);
+      animation: pw-slide-down var(--transition-base) both;
+    }
+
+    .wish-form.is-visible {
+      display: block;
     }
 
     .input-group {
-      margin-bottom:20px;
-      display:none;
+      margin-bottom: var(--space-5);
     }
+
     .input-group label {
-      display:block; margin-bottom:8px;
-      font-weight:600; color:var(--primary-color);
+      display: block;
+      margin-bottom: var(--space-2);
+      font-weight: var(--font-medium);
+      color: var(--text-secondary);
+      font-size: var(--text-base);
     }
+
     .input-group input {
-      width:90%;
-      padding:12px 15px;
-      font-size:1rem;
-      border-radius:8px;
-      border:2px solid var(--border-color);
-      background-color:var(--dark-bg);
-      color:var(--light-text);
-      transition:border-color 0.3s ease;
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-base);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-input);
+      color: var(--text-primary);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+      min-height: 46px;
     }
+
     .input-group input:focus {
-      outline:none; border-color:var(--primary-color);
+      outline: none;
+      border-color: var(--color-primary);
+      background-color: var(--surface-input-focus);
+      box-shadow: 0 0 0 3px var(--color-primary-focus);
     }
+
     .preview {
-      margin-top:5px; font-size:0.9rem; color:#aaa; font-style:italic;
+      margin-top: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--text-faint);
+      font-style: italic;
+    }
+
+    .preview strong {
+      color: var(--color-success-text);
+      font-style: normal;
+      font-weight: var(--font-semibold);
     }
 
     .button-group {
-      display:none;
-      gap:15px;
-      margin-top:20px;
+      display: none;
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+      flex-wrap: wrap;
     }
+
+    .button-group.is-visible {
+      display: flex;
+    }
+
     .button-group button {
-      flex:1;
-      width:100%;
-      padding:14px;
-      font-size:1.1rem;
-      font-weight:600;
-      background-color:var(--primary-color);
-      color:white;
-      border:none;
-      border-radius:8px;
-      cursor:pointer;
-      transition:all 0.3s ease;
-      box-shadow:0 4px 6px rgba(0,0,0,0.1);
+      flex: 1;
+      min-width: 180px;
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--text-md);
+      font-weight: var(--font-semibold);
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast);
+      box-shadow: var(--shadow-primary-sm);
+      min-height: var(--touch-target);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
     }
+
     .button-group button:hover {
-      background-color:var(--button-hover);
-      transform:translateY(-2px);
-      box-shadow:0 6px 8px rgba(0,0,0,0.15);
+      background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-primary-md);
     }
+
     .redirect-btn {
-      background-color:var(--accent-color) !important;
+      background: linear-gradient(135deg, var(--color-info), #0b7dda) !important;
+      box-shadow: 0 4px 14px rgba(33, 150, 243, 0.28) !important;
     }
+
     .redirect-btn:hover {
-      background-color:var(--button-accent) !important;
+      background: #0b7dda !important;
     }
 
+    /* ---------- Table ---------- */
     table {
-      display:none;
-      width:100%;
-      margin-top:30px;
-      border-collapse:collapse;
-      border-radius:8px;
-      overflow:hidden;
-    }
-    th, td {
-      padding:12px 15px;
-      text-align:left;
-      border-bottom:1px solid var(--border-color);
-    }
-    th {
-      background-color:var(--primary-color);
-      color:white;
-      font-weight:600;
-    }
-    tr:hover {
-      background-color:rgba(255,51,102,0.1);
-    }
-    .monthly-savings {
-      font-weight:bold; color:var(--secondary-color);
-    }
-    .action-btn {
-      padding:5px 10px; margin:0 5px;
-      border-radius:4px; font-size:0.9rem; cursor:pointer;
-    }
-    .edit-btn {
-      background-color:var(--accent-color); color:white; border:none;
-    }
-    .edit-btn:hover {
-      background-color:var(--button-accent);
-    }
-    .delete-btn {
-      background-color:#ff3333; color:white; border:none;
-    }
-    .delete-btn:hover {
-      background-color:#cc0000;
-    }
-    .editable {
-      background-color:rgba(255,255,255,0.1);
-      border:1px dashed #666;
-      padding:5px;
-      border-radius:4px;
+      display: none;
+      width: 100%;
+      margin-top: var(--space-8);
+      border-collapse: collapse;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
     }
 
-    @media (max-width:768px) {
-      .navbar { flex-direction:column; text-align:center; padding:15px 20px; }
-      .navbar-links { margin-top:15px; flex-wrap:wrap; justify-content:center; }
-      .container { margin:30px auto; padding:20px; }
-      table { display:block; overflow-x:auto; }
-      .hero-text h1 { font-size:2rem; }
-      .hero-text p { font-size:1rem; }
+    table.is-visible {
+      display: table;
+      animation: pw-slide-up var(--transition-base) both;
+    }
+
+    th, td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: var(--text-base);
+    }
+
+    th {
+      background: var(--color-primary);
+      color: #ffffff;
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-wide);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      background: var(--surface-card);
+      transition: background var(--transition-fast);
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-card-2);
+    }
+
+    tbody tr:hover {
+      background: var(--color-primary-soft);
+    }
+
+    .monthly-savings {
+      font-weight: var(--font-bold);
+      color: var(--color-success-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .action-btn {
+      padding: var(--space-1) var(--space-3);
+      margin: 0 var(--space-1);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      min-height: 32px;
+    }
+
+    .edit-btn {
+      background: var(--color-info);
+      color: #ffffff;
+    }
+
+    .edit-btn:hover {
+      background: #0b7dda;
+      transform: translateY(-1px);
+    }
+
+    .delete-btn {
+      background: var(--color-error);
+      color: #ffffff;
+    }
+
+    .delete-btn:hover {
+      background: #cc0000;
+      transform: translateY(-1px);
+    }
+
+    /* ---------- Empty state ---------- */
+    .wish-empty {
+      display: none;
+      text-align: center;
+      padding: var(--space-10) var(--space-6);
+      background: var(--surface-sunken);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-lg);
+      animation: pw-scale-in var(--transition-base) both;
+    }
+
+    .wish-empty.is-visible {
+      display: block;
+    }
+
+    .wish-empty i {
+      font-size: 2.5rem;
+      color: var(--color-primary);
+      opacity: 0.65;
+      margin-bottom: var(--space-3);
+      display: block;
+    }
+
+    .wish-empty h3 {
+      color: var(--text-primary);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-2);
+    }
+
+    .wish-empty p {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      margin-bottom: var(--space-5);
+    }
+
+    /* ---------- Summary strip ---------- */
+    .wish-summary {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+    }
+
+    .wish-summary.is-visible {
+      display: grid;
+      animation: pw-slide-up var(--transition-base) both;
+    }
+
+    .summary-item {
+      background: var(--surface-sunken);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      text-align: center;
+    }
+
+    .summary-item .summary-value {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .summary-item .summary-label {
+      font-size: var(--text-xs);
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+      margin-top: var(--space-1);
+    }
+
+    /* ---------- Loading ---------- */
+    .pw-row-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-8);
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+
+    .pw-row-loader .spinner {
+      border: 3px solid var(--border-medium);
+      border-radius: 50%;
+      border-top-color: var(--color-primary);
+      width: 22px;
+      height: 22px;
+      animation: pw-spin 0.75s linear infinite;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .container {
+        margin: var(--space-6) auto;
+        padding: var(--space-5) var(--space-4);
+      }
+
+      .wish-form {
+        padding: var(--space-5);
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      .button-group button {
+        width: 100%;
+      }
+
+      table {
+        display: none;
+      }
+
+      table.is-visible {
+        display: block;
+        overflow-x: auto;
+      }
+
+      th, td {
+        white-space: nowrap;
+      }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- Navigation Bar -->
-  <div class="navbar" id="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div>
-      <img src="logo.png" alt="Logo">
+      <a href="dashboard.html" aria-label="PennyWise home">
+        <img src="logo.png" alt="PennyWise logo">
+      </a>
     </div>
     <div class="navbar-links">
-      <div class="plus-button">
+      <div class="plus-button" title="Add a goal">
         +
         <div class="dropdown-menu">
           <a href="wish.html">My Wish</a>
@@ -317,352 +427,607 @@
       </div>
       <a href="dashboard.html">Home</a>
       <a href="BudgetTrack.html">Track</a>
-      <a href="Recharge.html">Recharge</a>
-      <a href="about.html">About Us</a>
+      <a href="recharge.html">Recharge</a>
+      <a href="About.html">About Us</a>
       <div class="profile-dropdown">
         <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="pfp.png" alt="Profile">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
         </div>
         <div class="profile-menu">
           <a href="pf.html">Profile</a>
-          <a href="login.html">Logout</a>
+          <a href="Login.html" id="logoutLink">Logout</a>
         </div>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <div class="container">
+  <main class="container" id="main-content">
     <div class="hero-text">
       <h1>My Wish</h1>
-      <p>"My Wish" is your personal wishlist wizard! Just tell us what you're after and when you'd love to have it, 
-and we'll do the math - showing you exactly how much to <span style="color:#ff3366;">save each month</span>.</p>
-      <button class="plan-btn" onclick="showForm()">Add New Wish</button>
+      <p>"My Wish" is your personal wishlist wizard! Just tell us what you're after and when you'd love to have it,
+      and we'll do the math &mdash; showing you exactly how much to
+      <span class="highlight">save each month</span>.</p>
+      <button class="plan-btn" id="plan-btn" type="button">
+        <i class="fas fa-plus" aria-hidden="true"></i> Add New Wish
+      </button>
     </div>
 
-    <div id="aspirationForm">
-      <div class="input-group"><label for="aspiration">Wish Item</label><input type="text" id="aspiration" placeholder="e.g., Smartphone, Gaming Console"></div>
-      <div class="input-group"><label for="totalCost">Estimated Total Cost (₹)</label><input type="number" id="totalCost" placeholder="Enter amount"><div id="costPreview" class="preview"></div></div>
-      <div class="input-group"><label for="timeline">Timeline (Months)</label><input type="number" id="timeline" placeholder="Months"></div>
-      <div class="button-group">
-        <button onclick="addAspiration()">Add Wish</button>
-        <button class="redirect-btn" onclick="window.location.href='WExplore.html'">Explore Wish Ideas</button>
+    <form class="wish-form" id="wishForm" novalidate>
+      <div class="input-group pw-field">
+        <label for="aspiration">Wish Item</label>
+        <input type="text" id="aspiration" placeholder="e.g., Smartphone, Gaming Console"
+               data-pw-required="true" data-pw-message="Enter the item you wish for.">
+        <span class="pw-error-text" id="aspiration-error"></span>
+      </div>
+      <div class="input-group pw-field">
+        <label for="totalCost">Estimated Total Cost (₹)</label>
+        <input type="number" id="totalCost" placeholder="Enter amount" min="1" step="0.01"
+               data-pw-required="true" data-pw-type="number" data-pw-min="1"
+               data-pw-message="Enter a total cost greater than zero.">
+        <span class="pw-error-text" id="totalCost-error"></span>
+        <div id="costPreview" class="preview"></div>
+      </div>
+      <div class="input-group pw-field">
+        <label for="timeline">Timeline (Months)</label>
+        <input type="number" id="timeline" placeholder="Months" min="1" step="1"
+               data-pw-required="true" data-pw-type="number" data-pw-min="1"
+               data-pw-message="Enter a timeline of at least 1 month.">
+        <span class="pw-error-text" id="timeline-error"></span>
+      </div>
+      <div class="button-group" id="buttonGroup">
+        <button type="submit" id="addBtn">
+          <i class="fas fa-check" aria-hidden="true"></i> Add Wish
+        </button>
+        <button type="button" class="redirect-btn" id="exploreBtn">
+          <i class="fas fa-compass" aria-hidden="true"></i> Explore Wish Ideas
+        </button>
+      </div>
+    </form>
+
+    <div class="pw-row-loader" id="rowLoader" hidden>
+      <div class="spinner"></div>
+      <span>Loading your wishes...</span>
+    </div>
+
+    <div class="wish-empty" id="wishEmpty">
+      <i class="fas fa-heart" aria-hidden="true"></i>
+      <h3>No wishes yet</h3>
+      <p>Add your first wish and we'll work out the monthly savings plan for you.</p>
+      <button class="btn btn-primary" id="emptyCta" type="button">
+        <i class="fas fa-plus" aria-hidden="true"></i> Add New Wish
+      </button>
+    </div>
+
+    <div class="wish-summary" id="wishSummary">
+      <div class="summary-item">
+        <div class="summary-value" id="sumCount">0</div>
+        <div class="summary-label">Wishes</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="sumTotal">₹0</div>
+        <div class="summary-label">Total Target</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="sumMonthly">₹0</div>
+        <div class="summary-label">Monthly Savings</div>
       </div>
     </div>
 
     <table id="aspirationTable">
+      <caption class="sr-only">Your saved wishes and their monthly savings plans</caption>
       <thead>
         <tr>
-          <th>Wish Item</th>
-          <th>Total Cost (₹)</th>
-          <th>Timeline (Months)</th>
-          <th>Monthly Savings (₹)</th>
-          <th>Actions</th>
+          <th scope="col">Wish Item</th>
+          <th scope="col">Total Cost (₹)</th>
+          <th scope="col">Timeline (Months)</th>
+          <th scope="col">Monthly Savings (₹)</th>
+          <th scope="col">Actions</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
-  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About PennyWise</h3>
+        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="dashboard.html">Home</a></li>
+          <li><a href="BudgetTrack.html">Track Budget</a></li>
+          <li><a href="recharge.html">Recharge</a></li>
+          <li><a href="About.html">About Us</a></li>
+          <li><a href="Login.html">Login/Signup</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact Us</h3>
+        <ul>
+          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Newsletter</h3>
+        <p>Subscribe to our newsletter for financial tips and updates.</p>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="Your email" required
+                   data-pw-type="email" data-pw-message="Enter a valid email address.">
+          </div>
+          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/pw-ui.js"></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Load profile picture from localStorage
-      const profilePic = document.getElementById('profilePicture');
-      
-      // Check if profileData exists in localStorage and has a profilePicture
-      try {
-        const profileData = JSON.parse(localStorage.getItem('profileData'));
-        if (profileData && profileData.profilePicture) {
-          profilePic.src = profileData.profilePicture;
-        }
-      } catch (e) {
-        console.error('Error parsing profile data from localStorage:', e);
-      }
+    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      // Plus button functionality
-      const plusButton = document.querySelector('.plus-button');
-      plusButton.addEventListener('click', function(e) {
-        e.stopPropagation();
-        this.classList.toggle('active');
-      });
-      
-      // Profile dropdown functionality
-      const profileDropdown = document.querySelector('.profile-dropdown');
-      profileDropdown.addEventListener('click', function(e) {
-        e.stopPropagation();
-        this.classList.toggle('active');
-      });
-      
-      // Close dropdowns when clicking outside
-      document.addEventListener('click', function() {
-        plusButton.classList.remove('active');
-        profileDropdown.classList.remove('active');
-      });
-
-      // Navbar shrink on scroll
-      window.addEventListener('scroll', function() {
-        document.getElementById('navbar')
-          .classList.toggle('shrink', window.scrollY > 50);
-      });
-      
-      // Check for selected wish from explore page on page load
-      const selectedWish = JSON.parse(localStorage.getItem('selectedWish'));
-      if (selectedWish) {
-        // Auto-fill the form with the selected wish details
-        document.getElementById('aspiration').value = selectedWish.name;
-        document.getElementById('totalCost').value = selectedWish.price;
-        document.getElementById('costPreview').textContent = `Entered: ${formatINR(selectedWish.price)}`;
-        
-        // Show the form
-        showForm();
-        
-        // Focus on the timeline field for user to complete
-        document.getElementById('timeline').focus();
-        
-        // Clear the stored data
-        localStorage.removeItem('selectedWish');
-      }
-      
-      // Populate existing aspirations
-      let aspirations = JSON.parse(localStorage.getItem('wishes'))||[];
-      aspirations.forEach(a => insertRow(a));
-    });
-
-    // Navbar shrink
-    window.addEventListener('scroll', () => {
-      document.getElementById('navbar')
-        .classList.toggle('shrink', window.scrollY > 50);
-    });
-
-    // Show form & table
-    function showForm() {
-      document.querySelectorAll('.input-group').forEach(el => el.style.display = 'block');
-      document.querySelector('.button-group').style.display = 'flex';
-      document.querySelector('.plan-btn').style.display = 'none';
-      document.getElementById('aspirationTable').style.display = 'table';
-    }
-
-    // Format INR
-    function formatINR(v) {
-      return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
-    }
-
-    // Live cost preview
-    document.getElementById('totalCost').addEventListener('input', () => {
-      const v = parseFloat(event.target.value);
-      document.getElementById('costPreview').textContent = !isNaN(v) ? `Entered: ${formatINR(v)}` : '';
-    });
-
-    let aspirations = JSON.parse(localStorage.getItem('wishes'))||[];
     const tbody = document.querySelector('#aspirationTable tbody');
+    const wishTable = document.getElementById('aspirationTable');
+    const wishForm = document.getElementById('wishForm');
+    const buttonGroup = document.getElementById('buttonGroup');
+    const planBtn = document.getElementById('plan-btn');
+    const emptyState = document.getElementById('wishEmpty');
+    const summary = document.getElementById('wishSummary');
+    const rowLoader = document.getElementById('rowLoader');
 
-    function save() {
-      localStorage.setItem('wishes', JSON.stringify(aspirations));
-    }
+    function formatINR(v){ return '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
 
-    function insertRow({ name, price, timeline, monthlySavings }) {
+    function insertRow({ id, name, total_cost, timeline_months, monthly_savings }) {
       const row = tbody.insertRow();
+      row.dataset.id = id;
+      row.dataset.price = total_cost;
+      row.dataset.timeline = timeline_months;
+      row.dataset.monthly = monthly_savings;
+
       row.innerHTML = `
-        <td>${name}</td>
-        <td class="editable-cost">${formatINR(price)}</td>
-        <td class="editable-timeline">${timeline}</td>
-        <td class="monthly-savings editable-savings">${formatINR(monthlySavings)}</td>
+        <td>${PW.escapeHtml(name)}</td>
+        <td class="editable-cost">${formatINR(total_cost)}</td>
+        <td class="editable-timeline">${timeline_months}</td>
+        <td class="monthly-savings editable-savings">${formatINR(monthly_savings)}</td>
         <td>
-          <button class="action-btn edit-btn" onclick="editAsp(this)">Edit</button>
-          <button class="action-btn delete-btn" onclick="delAsp(this)">Delete</button>
+          <button type="button" class="action-btn edit-btn" data-action="edit">Edit</button>
+          <button type="button" class="action-btn delete-btn" data-action="delete">Delete</button>
         </td>
       `;
     }
 
-function addAspiration() {
-  const nm = document.getElementById('aspiration').value.trim();
-  const c = parseFloat(document.getElementById('totalCost').value);
-  const m = parseInt(document.getElementById('timeline').value);
-  
-  if (!nm || isNaN(c) || isNaN(m) || c <= 0 || m <= 0) {
-    return alert('Please fill valid details');
-  }
-  
-  const monthly = c / m;
-  const obj = { name: nm, price: c, timeline: m, monthlySavings: monthly };
-  
-  // Get budget data from localStorage
-  let budgetData = JSON.parse(localStorage.getItem("budgetData")) || [];
-  
-  // Find the "Goal Savings" category
-  const goalSavingsIndex = budgetData.findIndex(item => item.category === "Goal Savings");
-  
-  if (goalSavingsIndex !== -1) {
-    // Initialize spent if it doesn't exist
-    if (!budgetData[goalSavingsIndex].spent) {
-      budgetData[goalSavingsIndex].spent = 0;
-    }
-    
-    // Add the monthly savings amount to spent
-    budgetData[goalSavingsIndex].spent += monthly;
-    
-    // Save updated budget data
-    localStorage.setItem("budgetData", JSON.stringify(budgetData));
-    
-    // Show success message
-    alert(`₹${monthly.toFixed(2)} will be automatically deducted from your "Goal Savings" budget each month.`);
-  } else {
-    // If "Goal Savings" category doesn't exist, warn the user
-    alert("Warning: 'Goal Savings' category not found in your budget. Please create it in your budget first.");
-  }
-  
-  // Add to aspirations and save
-  aspirations.push(obj);
-  save();
-  insertRow(obj);
-  
-  // Ensure table is visible and clear form
-  document.getElementById('aspirationTable').style.display = 'table';
-  document.getElementById('aspiration').value = '';
-  document.getElementById('totalCost').value = '';
-  document.getElementById('timeline').value = '';
-  document.getElementById('costPreview').textContent = '';
-}
+    function updateSummary() {
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const total = rows.reduce((sum, r) => sum + Number(r.dataset.price || 0), 0);
+      const monthly = rows.reduce((sum, r) => sum + Number(r.dataset.monthly || 0), 0);
 
-    function editAsp(btn) {
-      const row = btn.closest('tr');
-      const idx = row.rowIndex - 1;
-      const a = aspirations[idx];
-      document.getElementById('aspiration').value = a.name;
-      document.getElementById('totalCost').value = a.price;
-      document.getElementById('timeline').value = a.timeline;
-      document.getElementById('costPreview').textContent = `Entered: ${formatINR(a.price)}`;
+      document.getElementById('sumCount').textContent = rows.length;
+      document.getElementById('sumTotal').textContent = PW.formatINR(total, 0);
+      document.getElementById('sumMonthly').textContent = PW.formatINR(monthly, 2);
+
+      summary.classList.toggle('is-visible', rows.length > 0);
+    }
+
+    function setTableVisible(visible) {
+      wishTable.classList.toggle('is-visible', visible);
+      if (!visible) emptyState.classList.add('is-visible');
+      else emptyState.classList.remove('is-visible');
+    }
+
+    function showForm() {
+      wishForm.classList.add('is-visible');
+      buttonGroup.classList.add('is-visible');
+      planBtn.style.display = 'none';
+      const first = document.getElementById('aspiration');
+      if (first) first.focus();
+    }
+
+    function hideForm() {
+      wishForm.classList.remove('is-visible');
+      buttonGroup.classList.remove('is-visible');
+      planBtn.style.display = '';
+    }
+
+    // Pre-fills the form with an item picked from the Explore page.
+    function prefillFromSelection() {
+      let picked = null;
+      try {
+        picked = JSON.parse(localStorage.getItem('selectedWish'));
+      } catch (e) { picked = null; }
+      if (!picked || !picked.name) return false;
+
+      const numeric = Number(String(picked.price == null ? '' : picked.price).replace(/[^0-9.]/g, ''));
+      document.getElementById('aspiration').value = picked.name;
+      if (isFinite(numeric) && numeric > 0) {
+        document.getElementById('totalCost').value = numeric;
+      }
+      document.getElementById('costPreview').textContent =
+        'Entered: ' + PW.formatINR(isFinite(numeric) ? numeric : 0, 0);
+
+      try { localStorage.removeItem('selectedWish'); } catch (e) { /* ignore */ }
       showForm();
-      aspirations.splice(idx,1);
-      save();
-      row.remove();
+      PW.toastInfo('"' + picked.name + '" loaded from Explore. Add a timeline to save it.');
+      return true;
     }
 
-    function delAsp(btn) {
-  if (!confirm('Delete this wish?')) return;
+    // === Load Existing Wishes ===
+    async function loadWishes() {
+      rowLoader.hidden = false;
+      emptyState.classList.remove('is-visible');
 
-  const row = btn.closest('tr');
-  const idx = row.rowIndex - 1;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { rowLoader.hidden = true; return; }
 
-  // Get the monthlySavings from the aspiration being deleted
-  const deletedWish = aspirations[idx];
-  const monthlySavings = deletedWish.monthlySavings;
+      const { data, error } = await supabase
+        .from('wishes')
+        .select('id, name, total_cost, timeline_months, monthly_savings')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: true });
 
-  // Update Goal Savings in budgetData
-  let budgetData = JSON.parse(localStorage.getItem('budgetData')) || [];
-  const goalIndex = budgetData.findIndex(b => b.category.toLowerCase() === "goal savings");
-  if (goalIndex !== -1 && monthlySavings) {
-    budgetData[goalIndex].spent = Math.max(
-      0,
-      (budgetData[goalIndex].spent || 0) - monthlySavings
-    );
-    localStorage.setItem('budgetData', JSON.stringify(budgetData));
-  }
+      rowLoader.hidden = true;
 
-  // Remove from wishes array and update UI
-  aspirations.splice(idx, 1);
-  save();
-  row.remove();
-}
+      if (error) {
+        console.error(error.message);
+        PW.toastError('Could not load your wishes: ' + error.message);
+        setTableVisible(false);
+        return;
+      }
 
+      tbody.innerHTML = '';
+      if (data && data.length) {
+        data.forEach(r => insertRow(r));
+        setTableVisible(true);
+      } else {
+        setTableVisible(false);
+      }
+      updateSummary();
+    }
+
+    /**
+     * Updates the 'spent' amount of the 'Goal Savings' category in the Supabase 'budgets' table.
+     */
+    async function updateGoalSavings(monthlyChange) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return false;
+
+      const GOAL_CATEGORY = 'Goal Savings';
+
+      let { data: goalRow, error: fetchError } = await supabase
+        .from('budgets')
+        .select('id, spent')
+        .eq('user_id', user.id)
+        .eq('category', GOAL_CATEGORY)
+        .single();
+
+      if (fetchError && fetchError.code !== 'PGRST116' && fetchError.code !== '406') {
+        console.error("Error fetching goal budget:", fetchError.message);
+      }
+
+      // Calculate new spent amount, ensuring it doesn't drop below zero
+      const currentSpent = goalRow?.spent || 0;
+      const newSpent = Math.max(0, currentSpent + monthlyChange);
+
+      // Prepare data for upsert
+      const upsertData = {
+        user_id: user.id,
+        category: GOAL_CATEGORY,
+        spent: newSpent
+      };
+
+      // If the row was found, include its ID for a clean update
+      if (goalRow?.id) {
+        upsertData.id = goalRow.id;
+      }
+
+      // NOTE: We deliberately omit 'amount' (the budgeted value) here.
+      // This prevents the 'amount' from being reset to 0 during an update.
+
+      const { error: upsertError } = await supabase
+        .from('budgets')
+        .upsert(upsertData, { onConflict: 'user_id, category' });
+
+      if (upsertError) {
+        console.error("Error updating goal budget:", upsertError.message);
+        PW.toastError('Error updating Goal Savings budget: ' + upsertError.message);
+        return false;
+      }
+      return true;
+    }
+
+    // === Add New Wish ===
+    async function addAspiration(e) {
+      if (e) e.preventDefault();
+
+      const nameEl = document.getElementById('aspiration');
+      const costEl = document.getElementById('totalCost');
+      const monthsEl = document.getElementById('timeline');
+
+      const valid = [nameEl, costEl, monthsEl].map(PW.validateControl).every(Boolean);
+      if (!valid) {
+        PW.toastWarning('Please fill in valid details.');
+        return;
+      }
+
+      const nm = nameEl.value.trim();
+      const c  = parseFloat(costEl.value);
+      const m  = parseInt(monthsEl.value, 10);
+
+      if (!nm || isNaN(c) || isNaN(m) || c <= 0 || m <= 0) {
+        PW.toastWarning('Please fill in valid details.');
+        return;
+      }
+
+      const addBtn = document.getElementById('addBtn');
+      PW.setLoading(addBtn, true);
+
+      try {
+        const monthly = c / m;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          PW.toastWarning('Please sign in to save a wish.');
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('wishes')
+          .insert({
+            user_id: user.id,
+            name: nm,
+            total_cost: c,
+            timeline_months: m,
+            monthly_savings: monthly
+          })
+          .select('id, name, total_cost, timeline_months, monthly_savings')
+          .single();
+
+        if (error) {
+          PW.toastError(error.message);
+          return;
+        }
+
+        // Update Goal Savings in Supabase
+        const success = await updateGoalSavings(monthly);
+        if (success) {
+          PW.toastSuccess(formatINR(monthly) + ' will be automatically deducted from your "Goal Savings" budget each month.');
+        }
+
+        setTableVisible(true);
+        insertRow(data);
+        updateSummary();
+
+        // Clear form
+        nameEl.value = '';
+        costEl.value = '';
+        monthsEl.value = '';
+        document.getElementById('costPreview').textContent = '';
+        nameEl.focus();
+      } finally {
+        PW.setLoading(addBtn, false);
+      }
+    }
+    window.addAspiration = addAspiration;
+
+    // === Edit Wish (moves the wish into the form for editing) ===
+    async function editAsp(btn) {
+      const row = btn.closest('tr');
+      const id  = row.dataset.id;
+
+      // 1. Remove previous monthly from Goal Savings using Supabase
+      await updateGoalSavings(-Number(row.dataset.monthly));
+
+      // 2. Prefill form and reveal
+      document.getElementById('aspiration').value = row.cells[0].textContent;
+      document.getElementById('totalCost').value = row.dataset.price;
+      document.getElementById('timeline').value = row.dataset.timeline;
+      document.getElementById('costPreview').textContent = `Entered: ${formatINR(row.dataset.price)}`;
+      showForm();
+      setTableVisible(true);
+
+      // 3. Delete the old record from the 'wishes' table
+      const { error } = await supabase.from('wishes').delete().eq('id', id);
+      if (error) {
+        PW.toastError("Error deleting old wish: " + error.message);
+        return;
+      }
+
+      // 4. Remove from UI
+      row.remove();
+      updateSummary();
+      PW.toastInfo("Wish moved to the form. Click 'Add Wish' to save your new plan.");
+    }
+    window.editAsp = editAsp;
+
+    // === Delete Wish ===
+    async function delAsp(btn) {
+      const row = btn.closest('tr');
+      const id  = row.dataset.id;
+      const monthly = Number(row.dataset.monthly);
+      const label = row.cells[0].textContent;
+
+      const confirmed = await PW.confirm('Delete "' + label + '"? This also removes it from your Goal Savings budget.', {
+        title: 'Delete wish',
+        confirmLabel: 'Delete',
+        cancelLabel: 'Keep'
+      });
+      if (!confirmed) return;
+
+      // 1. Update Goal Savings in Supabase
+      if (monthly) {
+        await updateGoalSavings(-monthly);
+      }
+
+      // 2. Delete in DB from 'wishes' table
+      const { error } = await supabase.from('wishes').delete().eq('id', id);
+      if (error) {
+        PW.toastError("Error deleting wish: " + error.message);
+        return;
+      }
+
+      // 3. Remove from UI
+      row.remove();
+      updateSummary();
+      if (!tbody.querySelector('tr')) setTableVisible(false);
+      PW.toastSuccess('Wish deleted.');
+    }
+    window.delAsp = delAsp;
+
+    // === Global navigation / auth ===
+    async function initializeGlobalNavigation() {
+      const profilePicEl = document.getElementById('profilePicture');
+      const plusButton = document.querySelector('.plus-button');
+      const profileDropdown = document.querySelector('.profile-dropdown');
+      const logoutLink = document.getElementById('logoutLink');
+      const nameDisplayEl = document.getElementById('First');
+
+      const { data: { user } } = await supabase.auth.getUser();
+
+      // 1. AUTHENTICATION CHECK & REDIRECT
+      if (!user) {
+        const path = window.location.pathname;
+        if (path.includes('dashboard') || path.includes('pf') || path.includes('BudgetTrack') || path.includes('recharge') || path.includes('wish') || path.includes('aspiration')) {
+          window.location.href = "Login.html";
+        }
+        return;
+      }
+
+      // 2. FETCH PROFILE DATA
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('first_name, avatar_base64')
+        .eq('id', user.id)
+        .single();
+
+      // 3. UPDATE UI (PFP & NAME)
+      if (profile) {
+        if (nameDisplayEl) {
+          nameDisplayEl.textContent = profile.first_name || 'User';
+        }
+        if (profilePicEl) {
+          if (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+            profilePicEl.src = profile.avatar_base64;
+          } else {
+            profilePicEl.src = 'PFP.png';
+          }
+        }
+      }
+
+      // 4. DROPDOWN & LOGOUT LOGIC
+      if (plusButton) {
+        plusButton.addEventListener('click', e => {
+          e.stopPropagation();
+          plusButton.classList.toggle('active');
+          profileDropdown?.classList.remove('active');
+        });
+      }
+
+      if (profileDropdown) {
+        profileDropdown.addEventListener('click', e => {
+          e.stopPropagation();
+          profileDropdown.classList.toggle('active');
+          plusButton?.classList.remove('active');
+        });
+      }
+
+      document.addEventListener('click', () => {
+        if (plusButton) plusButton.classList.remove('active');
+        if (profileDropdown) profileDropdown.classList.remove('active');
+      });
+
+      // Logout functionality
+      if (logoutLink) {
+        logoutLink.addEventListener('click', async (e) => {
+          e.preventDefault();
+          await supabase.auth.signOut();
+          window.location.href = "Login.html";
+        });
+      }
+
+      // 5. SHRINK ON SCROLL (RETAINED)
+      window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (!navbar) return;
+        if (window.scrollY > 50) {
+          navbar.classList.add('shrink');
+        } else {
+          navbar.classList.remove('shrink');
+        }
+      });
+
+      // Custom Init for Wish/Aspiration
+      await loadWishes();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // Reveal the form when "Add New Wish" is clicked
+      planBtn.addEventListener('click', showForm);
+      document.getElementById('emptyCta').addEventListener('click', showForm);
+      document.getElementById('exploreBtn').addEventListener('click', function () {
+        window.location.href = 'WExplore.html';
+      });
+
+      // Form submit handler
+      wishForm.addEventListener('submit', addAspiration);
+
+      // Delegated table actions (Edit / Delete)
+      tbody.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        if (btn.dataset.action === 'edit') editAsp(btn);
+        if (btn.dataset.action === 'delete') delAsp(btn);
+      });
+
+      // Live cost preview + monthly estimate
+      const costInput = document.getElementById('totalCost');
+      const monthsInput = document.getElementById('timeline');
+      const costPreview = document.getElementById('costPreview');
+      function refreshPreview() {
+        const v = parseFloat(costInput.value);
+        const m = parseInt(monthsInput.value, 10);
+        if (!v || !m || v <= 0 || m <= 0) {
+          costPreview.textContent = costInput.value ? `Entered: ${PW.formatINR(v, 0)}` : '';
+          return;
+        }
+        costPreview.innerHTML = `Entered: <strong>${PW.formatINR(v, 0)}</strong> &middot; Save <strong>${PW.formatINR(v / m, 2)}</strong>/month for ${m} months`;
+      }
+      costInput.addEventListener('input', refreshPreview);
+      monthsInput.addEventListener('input', refreshPreview);
+
+      document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('newsletterEmail');
+        if (!PW.validateControl(email)) return;
+        PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
+        email.value = '';
+      });
+
+      initializeGlobalNavigation();
+
+      // Load an item picked from the Explore page into the form
+      prefillFromSelection();
+    });
   </script>
-
 </body>
-<!-- Footer Section -->
-<footer style="background-color: #0d0d0d; color: #f5f5f5; font-family: 'Poppins', sans-serif; padding: 50px 0 20px; border-top: 1px solid #b3003c;">
-  <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
-      
-      <!-- About Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          About PennyWise
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.
-        </p>
-        <div style="display: flex; gap: 15px;">
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-facebook"></i></a>
-          <a href="https://x.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-twitter"></i>
-          </a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-instagram"></i>
-          </a>
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-linkedin"></i></a>
-        </div>
-      </div>
-
-      <!-- Quick Links Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Quick Links
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 10px;"><a href="dashboard.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Home</a></li>
-          <li style="margin-bottom: 10px;"><a href="BudgetTrack.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Track Budget</a></li>
-          <li style="margin-bottom: 10px;"><a href="Recharge.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Recharge</a></li>
-          <li style="margin-bottom: 10px;"><a href="about.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">About Us</a></li>
-          <li style="margin-bottom: 10px;"><a href="login.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Login/Signup</a></li>
-        </ul>
-      </div>
-
-      <!-- Contact Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Contact Us
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 15px; display: flex; align-items: flex-start;">
-            <i class="fas fa-map-marker-alt" style="color: #ff3366; margin-right: 10px; margin-top: 3px;"></i>
-            <span style="color: #ddd;">123 Financial Street, Money City, MC 12345</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-phone-alt" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">+91 0123456789</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-envelope" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">pennywisecorps@gmail.com</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Newsletter Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Newsletter
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Subscribe to our newsletter for financial tips and updates.
-        </p>
-        <form style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
-          <input type="email" placeholder="Your email" 
-                 style="flex: 1; min-width: 200px; padding: 12px 15px; border: none; border-radius: 5px; font-family: 'Poppins', sans-serif;">
-          <button type="submit" 
-                  style="background-color: #ff3366; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;">
-            <i class="fas fa-paper-plane"></i>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Copyright -->
-    <div style="border-top: 1px solid #333; padding-top: 30px; text-align: center;">
-      <p style="color: #aaa; margin: 0 0 10px;">
-        &copy; 2025 PennyWise. All Rights Reserved.
-      </p>
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;">
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Privacy Policy</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Terms of Service</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Sitemap</a>
-      </div>
-    </div>
-
-  </div>
-</footer>
-
 </html>

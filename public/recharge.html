@@ -3,390 +3,388 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pay all your bills — electricity, mobile, rent, water, internet and OTT subscriptions — in one place.">
   <title>Recharge & Bills | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
   <style>
-    :root {
-      --primary-color: #ff3366;
-      --secondary-color: #4CAF50;
-      --accent-color: #2196F3;
-      --dark-bg: #111;
-      --darker-bg: #000;
-      --light-text: #fff;
-      --border-color: #333;
-      --button-hover: #e02d5a;
-      --button-secondary: #3e8e41;
-      --button-accent: #0b7dda;
-      --electricity: #FFA500;
-      --mobile: #9C27B0;
-      --rent: #FF5722;
-      --water: #00BCD4;
-      --network: #4CAF50;
-      --media: #E91E63;
-      --custom: #607D8B;
-    }
-    * { box-sizing: border-box; }
+    /* ==========================================================================
+       RECHARGE & BILLS — page-specific styles.
+       Shared navbar / footer / button / card / form / modal primitives live in
+       components.css.
+       ========================================================================== */
     body {
       margin: 0;
-      background-color: var(--dark-bg);
-      color: var(--light-text);
-      font-family: 'Poppins', sans-serif;
+      background-color: var(--surface-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       min-height: 100vh;
     }
 
-    /* NAVIGATION BAR */
-    .navbar {
+    .container {
+      max-width: 1200px;
+      margin: var(--space-8) auto;
+      padding: 0 var(--space-5);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: var(--color-primary);
+      text-align: center;
+      margin-bottom: var(--space-1);
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-tight);
+      animation: pw-slide-up var(--transition-slow) both;
+    }
+
+    .tagline {
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      font-weight: var(--font-medium);
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      margin-bottom: var(--space-8);
+      animation: pw-slide-up var(--transition-slow) 80ms both;
+    }
+
+    /* ---------- Controls ---------- */
+    .controls {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      background-color: #0d0d0d;
-      padding: 20px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      transition: all 0.5s ease;
-      border-bottom: 1px solid #b3003c;
-    }
-    .navbar-links {
-      display: flex;
-      gap: 15px;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
       align-items: center;
     }
-    .navbar a {
-      color: #f5f5f5;
-      text-decoration: none;
-      font-size: 18px;
-      font-family: 'Poppins', sans-serif;
-      transition: color 0.3s ease;
-    }
-    .navbar a:hover {
-      color: #ff3366;
-    }
-    .navbar img {
-      height: 120px;
-      transition: height 0.5s ease;
-    }
-    .shrink {
-      padding: 10px;
-    }
-    .shrink img {
-      height: 90px;
-    }
 
-    /* PLUS BUTTON STYLES */
-    .plus-button {
-      background-color: #FFD700;
-      color: #0d0d0d;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-      margin-right: 5px;
-    }
-    .plus-button:hover {
-      background-color: #ffeb3b;
-      transform: scale(1.1);
-    }
-
-    /* PROFILE PICTURE DROPDOWN - UPDATED FOR CIRCULAR CROP */
-    .profile-dropdown {
-      position: relative;
-      margin-left: 10px;
-    }
-    .profile-pic-container {
-      width: 44px; /* Slightly larger to account for border */
-      height: 44px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border: 2px solid #ff3366;
-      transition: all 0.3s ease;
-      background-color: #333;
-    }
-    .profile-pic {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .profile-pic-container:hover {
-      transform: scale(1.1);
-      border-color: #ffeb3b;
-    }
-    .profile-menu {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 150px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .profile-dropdown.active .profile-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .profile-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .profile-menu a:hover {
-      background-color: #ff3366;
-      color: white;
-      padding-left: 25px;
-    }
-
-    /* DROPDOWN MENU */
-    .dropdown-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background-color: #1a1a1a;
-      border-radius: 8px;
-      padding: 10px 0;
-      min-width: 180px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
-    .plus-button.active .dropdown-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(10px);
-    }
-    .dropdown-menu a {
-      display: block;
-      padding: 10px 20px;
-      color: #f5f5f5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .dropdown-menu a:hover {
-      background-color: #ff3366;
-      color: white;
-      padding-left: 25px;
-    }
-
-    .container {
-      max-width:1200px; margin:2rem auto; padding:0 1.5rem;
-    }
-    h1 {
-      font-size:clamp(2rem,5vw,3rem);
-      color:var(--primary-color);
-      text-align:center;
-      margin-bottom:0.5rem;
-    }
-    .tagline {
-      font-size:clamp(0.9rem,2vw,1.2rem);
-      font-weight:600; color:var(--light-text);
-      font-style:italic; text-align:center;
-      margin-bottom:2rem;
-    }
-
-    .controls {
-      display:flex; justify-content:space-between;
-      flex-wrap:wrap; gap:1rem;
-      margin-bottom:1.5rem;
-    }
     .sort-options {
-      display:flex; gap:0.75rem; flex-wrap:wrap;
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
     }
+
+    .sort-options .btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #ffffff;
+      font-weight: var(--font-semibold);
+    }
+
     .location-selector {
-      display:flex; align-items:center; gap:0.5rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
     }
+
+    .location-selector label {
+      font-size: var(--text-sm);
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+
     .location-selector select {
-      padding:0.5rem 0.75rem;
-      background:var(--darker-bg);
-      border:1px solid var(--primary-color);
-      color: var(--light-text);
-      border-radius:0.25rem;
-      font-size:0.9rem;
+      padding: var(--space-2) var(--space-3);
+      background: var(--surface-input);
+      border: 1px solid var(--border-primary);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-family: inherit;
+      min-height: 40px;
+      cursor: pointer;
     }
 
-    .btn {
-      padding:0.5rem 1rem;
-      background:var(--darker-bg);
-      border:1px solid var(--primary-color);
-      color:var(--light-text);
-      border-radius:0.25rem;
-      cursor:pointer;
-      transition:all 0.3s ease;
-      font-size:0.9rem;
+    .location-selector select:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--color-primary-focus);
     }
-    .btn:hover { background:var(--primary-color); }
-    .btn.active { background:var(--primary-color); font-weight:600; }
-    .btn-primary { background:var(--primary-color); }
-    .btn-primary:hover { background:var(--button-hover); }
 
+    .add-bill-wrap {
+      margin-bottom: var(--space-6);
+    }
+
+    /* ---------- Summary strip ---------- */
+    .bill-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .summary-item {
+      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-item .summary-value {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .summary-item.is-warning .summary-value { color: var(--color-warning-text); }
+    .summary-item.is-danger .summary-value  { color: var(--color-error-text); }
+
+    .summary-item .summary-label {
+      font-size: var(--text-xs);
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+      margin-top: var(--space-1);
+    }
+
+    /* ---------- Service cards ---------- */
     .services-grid {
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));
-      gap:1.5rem;
-      margin-top:1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+      gap: var(--space-5);
+      margin-top: var(--space-4);
     }
+
     .service-card {
-      background:#222; border-radius:0.5rem;
-      padding:1.5rem; transition:all 0.3s ease;
-      border-left:0.25rem solid; position:relative;
-      overflow:hidden;
+      background: linear-gradient(150deg, var(--surface-card) 0%, #1a1a1a 100%);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      transition: transform var(--transition-base), box-shadow var(--transition-base),
+        border-color var(--transition-base);
+      border-left: 4px solid;
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      animation: pw-slide-up var(--transition-base) both;
     }
+
     .service-card:hover {
-      transform:translateY(-0.25rem);
-      box-shadow:0 0.5rem 1rem rgba(0,0,0,0.2);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
     }
-    .service-card.electricity { border-left-color:var(--electricity); }
-    .service-card.mobile      { border-left-color:var(--mobile); }
-    .service-card.rent        { border-left-color:var(--rent); }
-    .service-card.water       { border-left-color:var(--water); }
-    .service-card.network     { border-left-color:var(--network); }
-    .service-card.media       { border-left-color:var(--media); }
-    .service-card.custom      { border-left-color:var(--custom); }
 
-    .service-icon      { font-size:2rem; margin-bottom:1rem; }
-    .service-title     { font-size:1.25rem; font-weight:600; margin-bottom:0.5rem; }
-    .service-price     { font-size:1.1rem; font-weight:bold; margin-bottom:0.5rem; }
-    .service-due       { color:#ccc; font-size:0.9rem; margin-bottom:0.5rem; }
-    .service-payment-link { color:#aaa; font-size:0.8rem; margin-bottom:1rem; word-break:break-all; }
-    .service-notes     { color:#ccc; font-size:0.85rem; margin-bottom:1rem; }
+    .service-card.electricity { border-left-color: #ffa500; }
+    .service-card.mobile      { border-left-color: #9c27b0; }
+    .service-card.rent        { border-left-color: #ff5722; }
+    .service-card.water       { border-left-color: #00bcd4; }
+    .service-card.network     { border-left-color: #4caf50; }
+    .service-card.media       { border-left-color: #e91e63; }
+    .service-card.custom      { border-left-color: #607d8b; }
 
-    .service-actions { display:flex; gap:0.5rem; }
+    .service-icon {
+      font-size: 2rem;
+      margin-bottom: var(--space-3);
+      line-height: 1;
+    }
+
+    .service-title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      margin: 0 0 var(--space-2);
+      color: var(--text-primary);
+    }
+
+    .service-price {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-2);
+      color: var(--color-success-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .service-due {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-2);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .service-payment-link {
+      color: var(--text-faint);
+      font-size: var(--text-xs);
+      margin-bottom: var(--space-3);
+      word-break: break-all;
+    }
+
+    .service-payment-link a {
+      color: var(--color-info-text);
+      text-decoration: none;
+    }
+
+    .service-payment-link a:hover { text-decoration: underline; }
+
+    .service-notes {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-4);
+      line-height: var(--leading-relaxed);
+    }
+
+    .service-actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
     .service-btn {
-      flex:1; padding:0.5rem 1rem;
-      background:var(--primary-color);
-      color:#fff; text-decoration:none;
-      border-radius:0.25rem;
-      font-weight:600;
-      text-align:center;
-      transition:all 0.3s ease;
-      font-size:0.9rem;
+      flex: 1;
+      min-width: 96px;
+      padding: var(--space-2) var(--space-3);
+      background: var(--color-primary);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      font-weight: var(--font-semibold);
+      text-align: center;
+      transition: all var(--transition-fast);
+      font-size: var(--text-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
     }
-    .service-btn:hover            { background:var(--button-hover); transform:translateY(-0.1rem); }
-    .service-btn.edit-btn         { background:var(--accent-color); }
-    .service-btn.edit-btn:hover   { background:var(--button-accent); }
-    .service-btn.delete-btn       { background:#f44336; }
-    .service-btn.delete-btn:hover { background:#d32f2f; }
 
-    .modal {
-      display:none; position:fixed;
-      top:0; left:0;
-      width:100%; height:100%;
-      background:rgba(0,0,0,0.7);
-      z-index:1001;
-      justify-content:center;
-      align-items:center;
+    .service-btn:hover            { background: var(--color-primary-hover); transform: translateY(-1px); }
+    .service-btn.edit-btn         { background: var(--color-info); }
+    .service-btn.edit-btn:hover   { background: #0b7dda; }
+    .service-btn.delete-btn       { background: var(--color-error); }
+    .service-btn.delete-btn:hover { background: #d32f2f; }
+
+    /* ---------- Emoji picker ---------- */
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: var(--space-2);
+      padding: var(--space-3);
+      background: var(--surface-sunken);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-top: var(--space-2);
     }
-    .modal-content {
-      background:var(--darker-bg);
-      border-radius:0.5rem;
-      width:90%; max-width:30rem;
-      max-height:90vh;
-      border:1px solid var(--primary-color);
-      display:flex; flex-direction:column;
-      overflow:hidden;
-    }
-    .modal-header {
-      display:flex; justify-content:space-between; align-items:center;
-      padding:1rem 1.5rem;
-      border-bottom:1px solid var(--border-color);
-    }
-    .modal-title { font-size:1.25rem; color:var(--primary-color); margin:0; }
-    .close-btn {
-      font-size:1.5rem; cursor:pointer; background:none; border:none; color:var(--light-text);
-    }
-    .modal-body { padding:1.5rem; overflow-y:auto; }
-    .form-group { margin-bottom:1rem; }
-    .form-group label {
-      display:block; margin-bottom:0.5rem; font-weight:600; font-size:0.9rem;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width:100%; padding:0.5rem 0.75rem;
-      background:var(--dark-bg);
-      border:1px solid var(--border-color);
-      color:var(--light-text);
-      border-radius:0.25rem;
-      font-size:0.9rem;
-    }
-    .form-group textarea { min-height:5rem; }
-    .emoji-picker-container { position:relative; }
-    .emoji-select {
-      width:100%; padding:0.5rem 0.75rem;
-      background:var(--dark-bg);
-      border:1px solid var(--border-color);
-      color:var(--light-text);
-      border-radius:0.25rem;
-      font-size:1.2rem;
-      cursor:pointer;
-    }
-    .emoji-dropdown {
-      position:absolute; top:100%; left:0;
-      width:100%; max-height:15rem; overflow-y:auto;
-      background:var(--dark-bg); border:1px solid var(--border-color);
-      border-radius:0.25rem; display:grid;
-      grid-template-columns:repeat(6,1fr); gap:0.5rem; padding:0.5rem; z-index:10;
-      display:none;
-    }
-    .emoji-dropdown.show { display:grid; }
+
     .emoji-option {
-      font-size:1.5rem; cursor:pointer; padding:0.25rem; text-align:center;
-      border-radius:0.25rem; transition:background 0.2s;
-    }
-    .emoji-option:hover { background:var(--primary-color); }
-    .modal-footer {
-      padding:1rem 1.5rem;
-      border-top:1px solid var(--border-color);
-      display:flex; justify-content:flex-end; gap:0.5rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: var(--space-2) 0;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      background: transparent;
+      transition: background var(--transition-fast), border-color var(--transition-fast),
+        transform var(--transition-fast);
+      line-height: 1;
     }
 
-    @media (max-width:768px) {
-      .navbar { padding:0.75rem 1rem; flex-direction:column; text-align:center; }
-      .navbar-links { margin-top:0.75rem; flex-wrap:wrap; justify-content:center; }
-      .navbar a { margin:0.25rem 0.5rem; font-size:0.9rem; }
-      .container { margin:1rem auto; padding:0 1rem; }
-      .services-grid { grid-template-columns:1fr; }
-      .controls { flex-direction:column; }
-      .sort-options,
-      .location-selector { justify-content:center; }
-      .modal-content { width:95%; }
-      .emoji-dropdown { grid-template-columns:repeat(5,1fr); }
+    .emoji-option:hover {
+      background: var(--color-primary-soft);
+      transform: scale(1.08);
     }
-    @media (max-width:480px) {
-      .emoji-dropdown { grid-template-columns:repeat(4,1fr); }
+
+    .emoji-option.is-selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    /* ---------- Empty state ---------- */
+    .bills-empty {
+      display: none;
+      text-align: center;
+      padding: var(--space-12) var(--space-6);
+      background: var(--surface-card);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-xl);
+      animation: pw-scale-in var(--transition-base) both;
+    }
+
+    .bills-empty.is-visible { display: block; }
+
+    .bills-empty i {
+      font-size: 2.5rem;
+      color: var(--color-primary);
+      opacity: 0.65;
+      margin-bottom: var(--space-3);
+      display: block;
+    }
+
+    .bills-empty h3 {
+      color: var(--text-primary);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-2);
+    }
+
+    .bills-empty p {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      margin-bottom: var(--space-5);
+    }
+
+    /* ---------- Loading ---------- */
+    .pw-row-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-10);
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+
+    .pw-row-loader .spinner {
+      border: 3px solid var(--border-medium);
+      border-radius: 50%;
+      border-top-color: var(--color-primary);
+      width: 22px;
+      height: 22px;
+      animation: pw-spin 0.75s linear infinite;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .container {
+        margin: var(--space-5) auto;
+        padding: 0 var(--space-4);
+      }
+
+      .services-grid { grid-template-columns: 1fr; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .sort-options { justify-content: center; }
+      .location-selector { justify-content: center; }
+      .emoji-grid { grid-template-columns: repeat(5, 1fr); }
+      .bill-summary { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .emoji-grid { grid-template-columns: repeat(4, 1fr); }
+      .bill-summary { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
   <!-- Navigation Bar -->
-  <div class="navbar" id="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div>
-      <img src="logo.png" alt="Logo">
+      <a href="dashboard.html" aria-label="PennyWise home">
+        <img src="logo.png" alt="PennyWise logo">
+      </a>
     </div>
     <div class="navbar-links">
-      <div class="plus-button">
+      <div class="plus-button" title="Add a goal">
         +
         <div class="dropdown-menu">
           <a href="wish.html">My Wish</a>
@@ -395,33 +393,52 @@
       </div>
       <a href="dashboard.html">Home</a>
       <a href="BudgetTrack.html">Track</a>
-      <a href="Recharge.html">Recharge</a>
-      <a href="about.html">About Us</a>
+      <a href="recharge.html">Recharge</a>
+      <a href="About.html">About Us</a>
       <div class="profile-dropdown">
         <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="pfp.png" alt="Profile">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
         </div>
         <div class="profile-menu">
           <a href="pf.html">Profile</a>
-          <a href="login.html">Logout</a>
+          <a href="Login.html" id="logoutLink">Logout</a>
         </div>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <div class="container">
+  <main class="container" id="main-content">
     <h1>Recharge & Bills</h1>
     <div class="tagline">Pay all your bills in one place</div>
 
+    <div class="bill-summary" id="billSummary">
+      <div class="summary-item">
+        <div class="summary-value" id="sumCount">0</div>
+        <div class="summary-label">Active Bills</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="sumTotal">₹0</div>
+        <div class="summary-label">Total Due</div>
+      </div>
+      <div class="summary-item is-warning" id="sumSoonBox">
+        <div class="summary-value" id="sumSoon">0</div>
+        <div class="summary-label">Due in 7 Days</div>
+      </div>
+      <div class="summary-item is-danger" id="sumOverdueBox">
+        <div class="summary-value" id="sumOverdue">0</div>
+        <div class="summary-label">Overdue</div>
+      </div>
+    </div>
+
     <div class="controls">
-      <div class="sort-options">
-        <button class="btn" id="sort-price-asc">Price (Low to High)</button>
-        <button class="btn" id="sort-price-desc">Price (High to Low)</button>
-        <button class="btn" id="sort-due-asc">Due Date (Soonest)</button>
-        <button class="btn" id="sort-due-desc">Due Date (Latest)</button>
+      <div class="sort-options" role="group" aria-label="Sort bills">
+        <button class="btn" id="sort-price-asc" type="button">Price (Low to High)</button>
+        <button class="btn" id="sort-price-desc" type="button">Price (High to Low)</button>
+        <button class="btn" id="sort-due-asc" type="button">Due Date (Soonest)</button>
+        <button class="btn" id="sort-due-desc" type="button">Due Date (Latest)</button>
       </div>
       <div class="location-selector">
-        <span>Location:</span>
+        <label for="location-select">Location:</label>
         <select id="location-select">
           <option value="delhi">Delhi</option>
           <option value="mumbai">Mumbai</option>
@@ -433,26 +450,42 @@
       </div>
     </div>
 
-    <button class="btn btn-primary" id="add-bill-btn">+ Add Custom Bill</button>
-
-    <div class="services-grid" id="services-grid">
-      <!-- Bills will be loaded here -->
+    <div class="add-bill-wrap">
+      <button class="btn btn-primary" id="add-bill-btn" type="button">
+        <i class="fas fa-plus" aria-hidden="true"></i> Add Custom Bill
+      </button>
     </div>
-  </div>
 
-  <!-- Add/Edit Bill Modal -->
-  <div class="modal" id="bill-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modal-title">Add New Bill</h3>
-        <button class="close-btn" id="close-modal">&times;</button>
+    <div class="pw-row-loader" id="rowLoader" hidden>
+      <div class="spinner"></div>
+      <span>Loading your bills...</span>
+    </div>
+
+    <div class="bills-empty" id="billsEmpty">
+      <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+      <h3>No bills to show</h3>
+      <p>Add a custom bill to start tracking and paying your bills here.</p>
+      <button class="btn btn-primary" id="emptyCta" type="button">
+        <i class="fas fa-plus" aria-hidden="true"></i> Add Custom Bill
+      </button>
+    </div>
+
+    <div class="services-grid" id="services-grid"></div>
+  </main>
+
+  <!-- Add / Edit Bill Modal -->
+  <div class="pw-modal" id="bill-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="pw-modal-content">
+      <div class="pw-modal-header">
+        <h2 class="pw-modal-title" id="modal-title">Add New Bill</h2>
+        <button type="button" class="pw-modal-close" id="close-modal" aria-label="Close dialog">&times;</button>
       </div>
-      <div class="modal-body">
-        <form id="bill-form">
+      <div class="pw-modal-body">
+        <form id="bill-form" novalidate>
           <input type="hidden" id="bill-id">
-          <div class="form-group">
+          <div class="pw-field">
             <label for="bill-type">Bill Type</label>
-            <select id="bill-type" required>
+            <select id="bill-type" required data-pw-required="true" data-pw-message="Choose a bill type.">
               <option value="">Select type</option>
               <option value="electricity">Electricity</option>
               <option value="mobile">Mobile Recharge</option>
@@ -462,24 +495,33 @@
               <option value="media">Media Services</option>
               <option value="custom">Custom</option>
             </select>
+            <span class="pw-error-text" id="bill-type-error"></span>
           </div>
-          <div class="form-group">
+          <div class="pw-field">
             <label for="bill-name">Bill Name</label>
-            <input type="text" id="bill-name" required>
+            <input type="text" id="bill-name" required data-pw-required="true"
+                   data-pw-message="Give this bill a name.">
+            <span class="pw-error-text" id="bill-name-error"></span>
           </div>
-          <div class="form-group">
+          <div class="pw-field">
             <label for="bill-amount">Amount (₹)</label>
-            <input type="number" id="bill-amount" required>
+            <input type="number" id="bill-amount" required min="1" step="0.01"
+                   data-pw-required="true" data-pw-type="number" data-pw-min="1"
+                   data-pw-message="Enter an amount greater than zero.">
+            <span class="pw-error-text" id="bill-amount-error"></span>
           </div>
-          <div class="form-group">
+          <div class="pw-field">
             <label for="bill-due">Due Date</label>
-            <input type="date" id="bill-due" required>
+            <input type="date" id="bill-due" required data-pw-required="true"
+                   data-pw-message="Pick a due date.">
+            <span class="pw-error-text" id="bill-due-error"></span>
           </div>
-          <div class="form-group">
+          <div class="pw-field">
             <label for="bill-payment-link">Payment Link</label>
             <input type="url" id="bill-payment-link" placeholder="https://">
+            <span class="pw-error-text" id="bill-payment-link-error"></span>
           </div>
-          <div class="form-group emoji-picker-container">
+          <div class="pw-field">
             <label for="emoji-select">Icon</label>
             <select id="emoji-select" class="emoji-select">
               <option value="💰">💰 Money</option>
@@ -495,419 +537,703 @@
               <option value="🚗">🚗 Car</option>
               <option value="✈️">✈️ Travel</option>
             </select>
-            <div class="emoji-dropdown" id="emoji-dropdown">
-              <div class="emoji-option" data-emoji="⚡">⚡</div>
-              <div class="emoji-option" data-emoji="📱">📱</div>
-              <div class="emoji-option" data-emoji="🏠">🏠</div>
-              <div class="emoji-option" data-emoji="💧">💧</div>
-              <div class="emoji-option" data-emoji="📶">📶</div>
-              <div class="emoji-option" data-emoji="🎬">🎬</div>
-              <div class="emoji-option" data-emoji="💰">💰</div>
-              <div class="emoji-option" data-emoji="💳">💳</div>
-              <div class="emoji-option" data-emoji="🛒">🛒</div>
-              <div class="emoji-option" data-emoji="🍎">🍎</div>
-              <div class="emoji-option" data-emoji="🚗">🚗</div>
-              <div class="emoji-option" data-emoji="✈️">✈️</div>
+            <div class="emoji-grid" id="emoji-dropdown" role="group" aria-label="Choose an icon">
+              <button type="button" class="emoji-option" data-emoji="⚡" aria-label="Electricity">⚡</button>
+              <button type="button" class="emoji-option" data-emoji="📱" aria-label="Mobile">📱</button>
+              <button type="button" class="emoji-option" data-emoji="🏠" aria-label="Rent">🏠</button>
+              <button type="button" class="emoji-option" data-emoji="💧" aria-label="Water">💧</button>
+              <button type="button" class="emoji-option" data-emoji="📶" aria-label="Internet">📶</button>
+              <button type="button" class="emoji-option" data-emoji="🎬" aria-label="Media">🎬</button>
+              <button type="button" class="emoji-option" data-emoji="💰" aria-label="Money">💰</button>
+              <button type="button" class="emoji-option" data-emoji="💳" aria-label="Card">💳</button>
+              <button type="button" class="emoji-option" data-emoji="🛒" aria-label="Shopping">🛒</button>
+              <button type="button" class="emoji-option" data-emoji="🍎" aria-label="Food">🍎</button>
+              <button type="button" class="emoji-option" data-emoji="🚗" aria-label="Car">🚗</button>
+              <button type="button" class="emoji-option" data-emoji="✈️" aria-label="Travel">✈️</button>
             </div>
             <input type="hidden" id="bill-icon" value="💰">
           </div>
-          <div class="form-group">
+          <div class="pw-field">
             <label for="bill-notes">Notes</label>
             <textarea id="bill-notes" rows="3"></textarea>
           </div>
         </form>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" id="cancel-bill">Cancel</button>
+      <div class="pw-modal-footer">
+        <button type="button" class="btn btn-outline" id="cancel-bill">Cancel</button>
         <button type="submit" form="bill-form" class="btn btn-primary" id="save-bill">Add Bill</button>
       </div>
     </div>
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Navbar shrink
-      window.addEventListener('scroll', () => {
-        const nav = document.getElementById('navbar');
-        window.scrollY > 50 ? nav.classList.add('shrink') : nav.classList.remove('shrink');
-      });
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About PennyWise</h3>
+        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="dashboard.html">Home</a></li>
+          <li><a href="BudgetTrack.html">Track Budget</a></li>
+          <li><a href="recharge.html">Recharge</a></li>
+          <li><a href="About.html">About Us</a></li>
+          <li><a href="Login.html">Login/Signup</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact Us</h3>
+        <ul>
+          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Newsletter</h3>
+        <p>Subscribe to our newsletter for financial tips and updates.</p>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="Your email" required
+                   data-pw-type="email" data-pw-message="Enter a valid email address.">
+          </div>
+          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Sitemap</a>
+      </div>
+    </div>
+  </footer>
 
-      // Load profile picture from localStorage
-      const profilePic = document.getElementById('profilePicture');
-      
-      // Check if profileData exists in localStorage and has a profilePicture
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/pw-ui.js"></script>
+
+  <script>
+    // Supabase Configuration
+    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let userId = null;
+    let bills = [];
+    let currentLocation = 'delhi';
+    let editingBillId = null;
+
+    // --- DOM Elements ---
+    const servicesGrid = document.getElementById('services-grid');
+    const locationSelect = document.getElementById('location-select');
+    const addBillBtn = document.getElementById('add-bill-btn');
+    const billModal = document.getElementById('bill-modal');
+    const closeModal = document.getElementById('close-modal');
+    const cancelBill = document.getElementById('cancel-bill');
+    const billForm = document.getElementById('bill-form');
+    const modalTitle = document.getElementById('modal-title');
+    const saveBillBtn = document.getElementById('save-bill');
+    const emojiSelect = document.getElementById('emoji-select');
+    const emojiDropdown = document.getElementById('emoji-dropdown');
+    const billIconInput = document.getElementById('bill-icon');
+    const rowLoader = document.getElementById('rowLoader');
+    const billsEmpty = document.getElementById('billsEmpty');
+
+    // Sorting Buttons (for resetting 'active' state)
+    const sortPriceAsc = document.getElementById('sort-price-asc');
+    const sortPriceDesc = document.getElementById('sort-price-desc');
+    const sortDueAsc = document.getElementById('sort-due-asc');
+    const sortDueDesc = document.getElementById('sort-due-desc');
+
+    // --- Payment Gateway Data (Remains Local) ---
+    const paymentGateways = {
+      electricity: {
+        delhi:     { url:'https://www.delhisldc.org' },
+        mumbai:    { url:'https://www.mahadiscom.in' },
+        bangalore: { url:'https://bescom.org' },
+        hyderabad: { url:'https://www.tssouthernpower.com' },
+        chennai:   { url:'https://www.tangedco.gov.in' },
+        kolkata:   { url:'https://www.wbsedcl.in' }
+      },
+      mobile:     { default:{ url:'https://www.jio.com' } },
+      rent:       { default:{ url:'https://www.nobroker.in/pay-rent' } },
+      water: {
+        delhi:     { url:'https://www.delhi.gov.in' },
+        mumbai:    { url:'https://www.mcgm.gov.in' },
+        bangalore: { url:'https://www.bwssb.gov.in' },
+        hyderabad: { url:'https://www.hyderabadwater.gov.in' },
+        chennai:   { url:'https://www.chennaimetrowater.tn.gov.in' },
+        kolkata:   { url:'https://www.kmcgov.in' }
+      },
+      network:    { default:{ url:'https://www.actcorp.in' } },
+      media:      { default:{ url:'' } },
+      custom:     { default:{ url:'' } }
+    };
+
+    // Only allow http(s) URLs to be used as links.
+    function safeUrl(value) {
+      const raw = String(value || '').trim();
+      if (!raw) return '';
       try {
-        const profileData = JSON.parse(localStorage.getItem('profileData'));
-        if (profileData && profileData.profilePicture) {
-          profilePic.src = profileData.profilePicture;
+        const parsed = new URL(raw, window.location.href);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+      } catch (e) { /* invalid URL */ }
+      return '';
+    }
+
+    function daysUntil(dateStr) {
+      const due = new Date(dateStr + 'T00:00:00');
+      if (isNaN(due.getTime())) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((due - today) / 86400000);
+    }
+
+    // --- NEW HELPER: Records Expense in 'budgets' table ---
+    async function recordBudgetExpense(categoryName, amount) {
+        if (!userId) return false;
+
+        // 1. Fetch the existing budget row by category
+        let { data: budgetRow, error: fetchError } = await supabase
+            .from('budgets')
+            .select('id, spent')
+            .eq('user_id', userId)
+            .eq('category', categoryName)
+            .single();
+
+        // If not found, log a warning and return (cannot record expense against unallocated budget)
+        if (fetchError && fetchError.code !== 'PGRST116' && fetchError.code !== '406') {
+            console.error("Error fetching budget for expense recording:", fetchError.message);
+            PW.toastError(`Error fetching budget for ${categoryName}. Please set a budget first.`);
+            return false;
         }
-      } catch (e) {
-        console.error('Error parsing profile data from localStorage:', e);
+
+        // 2. Calculate new spent amount
+        const currentSpent = budgetRow?.spent || 0;
+        const newSpent = currentSpent + amount;
+
+        // 3. Upsert (Update existing spent or create new budget entry if missing)
+        const upsertData = {
+            user_id: userId,
+            category: categoryName,
+            spent: newSpent,
+            // Only update spent. Budgeted 'amount' remains untouched.
+        };
+
+        if (budgetRow?.id) {
+            upsertData.id = budgetRow.id;
+        }
+
+        const { error: upsertError } = await supabase
+            .from('budgets')
+            .upsert(upsertData, { onConflict: 'user_id, category' });
+
+        if (upsertError) {
+            console.error("Error recording expense:", upsertError.message);
+            PW.toastError(`Error recording expense against ${categoryName}: ${upsertError.message}`);
+            return false;
+        }
+        return true;
+    }
+
+    // --- NEW CORE FUNCTION: Triggered by Pay Button ---
+    async function recordBillPayment(billId, amount, billType) {
+        // Map bill_type (e.g., 'electricity') to budget category (e.g., 'Electricity')
+        let categoryName = billType.charAt(0).toUpperCase() + billType.slice(1);
+
+        if (billType === 'network') categoryName = 'Network';
+        if (billType === 'mobile') categoryName = 'Mobile';
+        if (billType === 'media') categoryName = 'Media'; // OTT is media category
+
+        // 1. Record the expense against the budget category
+        const success = await recordBudgetExpense(categoryName, amount);
+
+        if (!success) {
+            // Error toast already handled in recordBudgetExpense
+            return;
+        }
+
+        // 2. Delete/Archive the bill from the active list
+        const { error } = await supabase.from('bills').delete().eq('id', billId);
+
+        if (error) {
+            PW.toastError("Expense recorded, but failed to delete bill: " + error.message);
+        } else {
+            PW.toastSuccess(`Bill of ${PW.formatINR(amount, 0)} recorded and marked as paid! Budget updated.`);
+            await loadBills(); // Reload the active bills list
+        }
+    }
+    window.recordBillPayment = recordBillPayment; // Expose globally
+
+    // --- Supabase CRUD Operations (Simplified) ---
+
+    async function loadBills() {
+      rowLoader.hidden = false;
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { rowLoader.hidden = true; return; }
+      userId = user.id;
+
+      const { data, error } = await supabase
+        .from('bills')
+        .select('*')
+        .eq('user_id', userId)
+        .order('due_date', { ascending: true });
+
+      rowLoader.hidden = true;
+
+      if (error) {
+        console.error("Error loading bills:", error.message);
+        PW.toastError('Could not load your bills: ' + error.message);
+        bills = [];
+        renderBills();
+        return;
       }
 
-      // Plus‐button
-      const plusButton = document.querySelector('.plus-button');
-      plusButton.addEventListener('click', e => { 
-        e.stopPropagation(); 
-        plusButton.classList.toggle('active'); 
-      });
-      
-      // Profile dropdown functionality
-      const profileDropdown = document.querySelector('.profile-dropdown');
-      profileDropdown.addEventListener('click', e => {
-        e.stopPropagation();
-        profileDropdown.classList.toggle('active');
-      });
-      
-      // Close dropdowns when clicking outside
-      document.addEventListener('click', () => {
-        plusButton.classList.remove('active');
-        profileDropdown.classList.remove('active');
-      });
+      if (!data || data.length === 0) {
+        await insertSampleBills(userId);
+        return loadBills();
+      }
 
-      const servicesGrid   = document.getElementById('services-grid');
-      const sortPriceAsc   = document.getElementById('sort-price-asc');
-      const sortPriceDesc  = document.getElementById('sort-price-desc');
-      const sortDueAsc     = document.getElementById('sort-due-asc');
-      const sortDueDesc    = document.getElementById('sort-due-desc');
-      const locationSelect = document.getElementById('location-select');
-      const addBillBtn     = document.getElementById('add-bill-btn');
-      const billModal      = document.getElementById('bill-modal');
-      const closeModal     = document.getElementById('close-modal');
-      const cancelBill     = document.getElementById('cancel-bill');
-      const billForm       = document.getElementById('bill-form');
-      const modalTitle     = document.getElementById('modal-title');
-      const saveBillBtn    = document.getElementById('save-bill');
-      const emojiSelect    = document.getElementById('emoji-select');
-      const emojiDropdown  = document.getElementById('emoji-dropdown');
-      const billIconInput  = document.getElementById('bill-icon');
+      bills = data;
+      renderBills();
+    }
 
-      // Emoji picker
-      emojiSelect.addEventListener('click', e => { e.preventDefault(); emojiDropdown.classList.toggle('show'); });
-      document.addEventListener('click', e => {
-        if (!emojiSelect.contains(e.target) && !emojiDropdown.contains(e.target)) {
-          emojiDropdown.classList.remove('show');
-        }
-      });
-      document.querySelectorAll('.emoji-option').forEach(opt => {
-        opt.addEventListener('click', e => {
-          const emo = e.target.dataset.emoji;
-          billIconInput.value = emo;
-          emojiSelect.value   = emo;
-          emojiDropdown.classList.remove('show');
-        });
-      });
-
-      // Payment gateways, city‐specific water + electricity:
-      const paymentGateways = {
-        electricity: {
-          delhi:     { url:'https://www.delhisldc.org' },
-          mumbai:    { url:'https://www.mahadiscom.in' },
-          bangalore: { url:'https://bescom.org' },
-          hyderabad: { url:'https://www.tssouthernpower.com' },
-          chennai:   { url:'https://www.tangedco.gov.in' },
-          kolkata:   { url:'https://www.wbsedcl.in' }
-        },
-        mobile:     { default:{ url:'https://www.jio.com' } },
-        rent:       { default:{ url:'https://www.nobroker.in/pay-rent' } },
-        water: {
-          delhi:     { url:'https://www.delhi.gov.in' },
-          mumbai:    { url:'https://www.mcgm.gov.in' },
-          bangalore: { url:'https://www.bwssb.gov.in' },
-          hyderabad: { url:'https://www.hyderabadwater.gov.in' },
-          chennai:   { url:'https://www.chennaimetrowater.tn.gov.in' },
-          kolkata:   { url:'https://www.kmcgov.in' }
-        },
-        network:    { default:{ url:'https://www.actcorp.in' } },
-        media:      { default:{ url:'' } },  
-        custom:     { default:{ url:'' } }
-      };
-
-      let bills = [], currentLocation = 'delhi', editingBillId = null;
-
-      // Sample bills
+    async function insertSampleBills(userId) {
       const sampleBills = [
-        { id:'1', type:'electricity', name:'Electricity Bill', amount:1200, due:'2023-12-05', notes:'Last month', icon:'⚡', paymentLink:'' },
-        { id:'2', type:'mobile',      name:'Mobile Recharge',   amount:599,  due:'2023-12-15', notes:'Monthly plan', icon:'📱', paymentLink:'' },
-        { id:'3', type:'rent',        name:'House Rent',        amount:25000,due:'2023-12-01', notes:'Monthly rent', icon:'🏠', paymentLink:'' },
-        { id:'4', type:'water',       name:'Water Bill',        amount:450,  due:'2023-12-10', notes:'Quarterly',     icon:'💧', paymentLink:'' },
-        { id:'5', type:'network',     name:'Internet Bill',     amount:999,  due:'2023-12-20', notes:'Monthly sub',  icon:'📶', paymentLink:'' },
-        { id:'6', type:'media',       name:'OTT Subscription',  amount:299,  due:'2023-12-25', notes:'Annual plan',  icon:'🎬', paymentLink:'' }
+        { user_id: userId, bill_type:'electricity', bill_name:'Electricity Bill', amount:1200, due_date:'2023-12-05', notes:'Last month', icon_emoji:'⚡', payment_link:'' },
+        { user_id: userId, bill_type:'mobile', bill_name:'Mobile Recharge', amount:599,  due_date:'2023-12-15', notes:'Monthly plan', icon_emoji:'📱', payment_link:'' },
+        { user_id: userId, bill_type:'rent', bill_name:'House Rent', amount:25000, due_date:'2023-12-01', notes:'Monthly rent', icon_emoji:'🏠', payment_link:'' },
+        { user_id: userId, bill_type:'water', bill_name:'Water Bill', amount:450, due_date:'2023-12-10', notes:'Quarterly', icon_emoji:'💧', payment_link:'' },
+        { user_id: userId, bill_type:'network', bill_name:'Internet Bill', amount:999, due_date:'2023-12-20', notes:'Monthly sub', icon_emoji:'📶', payment_link:'' },
+        { user_id: userId, bill_type:'media', bill_name:'OTT Subscription', amount:299, due_date:'2023-12-25', notes:'Annual plan', icon_emoji:'🎬', payment_link:'' }
       ];
 
-      function loadBills() {
-        const saved = localStorage.getItem('bills');
-        bills = saved ? JSON.parse(saved) : sampleBills.slice();
-        saveBills();
-        renderBills();
-      }
-      function saveBills() {
-        localStorage.setItem('bills', JSON.stringify(bills));
-      }
-      function renderBills() {
-        servicesGrid.innerHTML = '';
-        bills.forEach(b => servicesGrid.appendChild(createBillCard(b)));
+      const { error } = await supabase.from('bills').insert(sampleBills);
+      if (error) { console.error("Error inserting sample bills:", error.message); }
+    }
+
+    async function saveBill(data) {
+      const billPayload = {
+        user_id: userId,
+        bill_type: data.type,
+        bill_name: data.name,
+        amount: parseFloat(data.amount),
+        due_date: data.due,
+        payment_link: data.paymentLink,
+        notes: data.notes,
+        icon_emoji: data.icon
+      };
+
+      PW.setLoading(saveBillBtn, true);
+
+      let error;
+      if (editingBillId) {
+        ({ error } = await supabase.from('bills').update(billPayload).eq('id', editingBillId));
+      } else {
+        ({ error } = await supabase.from('bills').insert(billPayload));
       }
 
-      function createBillCard(bill) {
-        const card = document.createElement('div');
-        card.className = `service-card ${bill.type}`;
-        card.dataset.price = bill.amount;
-        card.dataset.due   = bill.due;
-        card.dataset.id    = bill.id;
+      PW.setLoading(saveBillBtn, false);
 
-        const dueDate = new Date(bill.due);
-        const fd = dueDate.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
-        const gw = getPaymentInfo(bill);
+      if (error) {
+        PW.toastError("Error saving bill: " + error.message);
+      } else {
+        closeModalDialog();
+        PW.toastSuccess(editingBillId ? 'Bill updated.' : 'Bill added.');
+        await loadBills();
+      }
+    }
 
-        // If media type, button = Check Options → Trial5.html
-        let actionBtn;
-        if (bill.type === 'media') {
-          actionBtn = `<a href="ott.html" class="service-btn">Check Options</a>`;
-        } else {
-          actionBtn = `<a href="${gw.url||'#'}" target="_blank" class="service-btn pay-btn">Pay Now</a>`;
+    async function deleteBill(id) {
+      const bill = bills.find(function (b) { return b.id === id; });
+      const label = bill ? bill.bill_name : 'this bill';
+
+      const confirmed = await PW.confirm('Delete "' + label + '"? This cannot be undone.', {
+        title: 'Delete bill',
+        confirmLabel: 'Delete',
+        cancelLabel: 'Keep'
+      });
+      if (!confirmed) return;
+
+      const { error } = await supabase
+        .from('bills')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        PW.toastError("Error deleting bill: " + error.message);
+      } else {
+        PW.toastSuccess('Bill deleted.');
+        await loadBills();
+      }
+    }
+    window.deleteBill = deleteBill;
+
+    // --- UI Rendering Functions (Crucially updated Pay Button) ---
+
+    function renderBills() {
+      servicesGrid.innerHTML = '';
+
+      const total = bills.reduce(function (sum, b) { return sum + Number(b.amount || 0); }, 0);
+      let soon = 0;
+      let overdue = 0;
+      bills.forEach(function (b) {
+        const d = daysUntil(b.due_date);
+        if (d === null) return;
+        if (d < 0) overdue++;
+        else if (d <= 7) soon++;
+      });
+
+      document.getElementById('sumCount').textContent = bills.length;
+      document.getElementById('sumTotal').textContent = PW.formatINR(total, 0);
+      document.getElementById('sumSoon').textContent = soon;
+      document.getElementById('sumOverdue').textContent = overdue;
+
+      if (!bills.length) {
+        billsEmpty.classList.add('is-visible');
+        return;
+      }
+      billsEmpty.classList.remove('is-visible');
+
+      bills.forEach(function (b, index) {
+        const card = createBillCard(b);
+        card.style.animationDelay = (index * 50) + 'ms';
+        servicesGrid.appendChild(card);
+      });
+    }
+
+    function createBillCard(bill) {
+      const card = document.createElement('div');
+      card.className = `service-card ${bill.bill_type}`;
+      card.dataset.price = bill.amount;
+      card.dataset.due = bill.due_date;
+      card.dataset.id = bill.id;
+
+      const dueDate = new Date(bill.due_date);
+      const fd = isNaN(dueDate.getTime())
+        ? '—'
+        : dueDate.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+      const gw = getPaymentInfo(bill);
+
+      const days = daysUntil(bill.due_date);
+      let dueBadge = '';
+      if (days !== null) {
+        if (days < 0) {
+          dueBadge = '<span class="pw-badge pw-badge-error">Overdue</span>';
+        } else if (days === 0) {
+          dueBadge = '<span class="pw-badge pw-badge-warning">Due today</span>';
+        } else if (days <= 7) {
+          dueBadge = `<span class="pw-badge pw-badge-warning">Due in ${days}d</span>`;
         }
+      }
 
-        card.innerHTML = `
-          <div class="service-icon">${bill.icon || '💰'}</div>
-          <h3 class="service-title">${bill.name}</h3>
-          <div class="service-price">₹${bill.amount.toLocaleString('en-IN')}</div>
-          <div class="service-due">Due: ${fd}</div>
-          ${gw.url && bill.type !== 'media'?`<div class="service-payment-link">Pay at: ${gw.url}</div>`:''}
-          ${bill.notes?`<div class="service-notes">${bill.notes}</div>`:''}
-          <div class="service-actions">
-            ${actionBtn}
-            <button class="service-btn edit-btn">Edit</button>
-            <button class="service-btn delete-btn">Delete</button>
-          </div>
+      const customLink = safeUrl(bill.payment_link);
+      const gatewayLink = safeUrl(gw.url);
+
+      let actionBtn;
+      if (bill.bill_type === 'media') {
+        actionBtn = '<a href="ott.html" class="service-btn">Check Options</a>';
+      } else {
+        const paymentLink = customLink || gatewayLink || '#';
+        const target = paymentLink === '#' ? '' : ' target="_blank" rel="noopener noreferrer"';
+        actionBtn = `
+            <a href="${PW.escapeHtml(paymentLink)}"${target} class="service-btn pay-btn"
+                onclick="recordBillPayment('${bill.id}', ${Number(bill.amount)}, '${bill.bill_type}');">
+                <i class="fas fa-credit-card" aria-hidden="true"></i> Pay & Record
+            </a>
         `;
-        if (bill.type !== 'media') {
-          card.querySelector('.pay-btn')?.addEventListener('click', e => {
-            if (!gw.url) { e.preventDefault(); alert('No payment link available'); }
-          });
-        }
-        card.querySelector('.edit-btn').addEventListener('click', () => editBill(bill.id));
-        card.querySelector('.delete-btn').addEventListener('click', () => deleteBill(bill.id));
-        return card;
       }
 
-      function getPaymentInfo(bill) {
-        const type = bill.type;
-        const local = paymentGateways[type]?.[currentLocation];
-        if (local) return local;
-        return paymentGateways[type]?.default || { url:'' };
-      }
+      const linkRow = customLink
+        ? `<div class="service-payment-link">Link: <a href="${PW.escapeHtml(customLink)}" target="_blank" rel="noopener noreferrer">${PW.escapeHtml(bill.payment_link)}</a></div>`
+        : (gatewayLink && bill.bill_type !== 'media'
+            ? `<div class="service-payment-link">Pay at: <a href="${PW.escapeHtml(gatewayLink)}" target="_blank" rel="noopener noreferrer">${PW.escapeHtml(gw.url)}</a></div>`
+            : '');
 
-      function editBill(id) {
-        const bill = bills.find(b => b.id===id);
-        if (!bill) return;
-        editingBillId = id;
-        modalTitle.textContent = 'Edit Bill';
-        document.getElementById('bill-id').value           = bill.id;
-        document.getElementById('bill-type').value         = bill.type;
-        document.getElementById('bill-name').value         = bill.name;
-        document.getElementById('bill-amount').value       = bill.amount;
-        document.getElementById('bill-due').value          = bill.due;
-        document.getElementById('bill-payment-link').value = bill.paymentLink;
-        document.getElementById('bill-notes').value        = bill.notes;
-        billIconInput.value = bill.icon;
-        emojiSelect.value   = bill.icon;
-        saveBillBtn.textContent = 'Update Bill';
-        billModal.style.display = 'flex';
-      }
+      card.innerHTML = `
+        <div class="service-icon" aria-hidden="true">${bill.icon_emoji || '💰'}</div>
+        <h3 class="service-title">${PW.escapeHtml(bill.bill_name || '')}</h3>
+        <div class="service-price">${PW.formatINR(bill.amount, 0)}</div>
+        <div class="service-due">${dueBadge}<span>Due: ${PW.escapeHtml(fd)}</span></div>
+        ${linkRow}
+        ${bill.notes ? `<div class="service-notes">${PW.escapeHtml(bill.notes)}</div>` : ''}
+        <div class="service-actions">
+          ${actionBtn}
+          <button type="button" class="service-btn edit-btn">Edit</button>
+          <button type="button" class="service-btn delete-btn" data-action="delete">Delete</button>
+        </div>
+      `;
 
-      function deleteBill(id) {
-        if (confirm('Delete this bill?')) {
-          bills = bills.filter(b=>b.id!==id);
-          saveBills();
-          renderBills();
-        }
-      }
+      card.querySelector('.edit-btn').addEventListener('click', function () { editBill(bill.id); });
+      card.querySelector('.delete-btn').addEventListener('click', function () { deleteBill(bill.id); });
 
-      function addBill() {
-        editingBillId = null;
-        modalTitle.textContent = 'Add New Bill';
-        billForm.reset();
-        billIconInput.value = '💰';
-        emojiSelect.value   = '💰';
-        saveBillBtn.textContent = 'Add Bill';
-        billModal.style.display = 'flex';
-      }
+      return card;
+    }
 
-      function saveBill(data) {
-        const nb = {
-          id:          data.id || Date.now().toString(),
-          type:        data.type,
-          name:        data.name,
-          amount:      parseFloat(data.amount),
-          due:         data.due,
-          notes:       data.notes,
-          icon:        data.icon,
-          paymentLink: data.paymentLink
-        };
-        if (editingBillId) {
-          const idx = bills.findIndex(b=>b.id===editingBillId);
-          if (idx!==-1) bills[idx]=nb;
-        } else bills.push(nb);
-        saveBills();
-        renderBills();
-        billModal.style.display='none';
-      }
+    function getPaymentInfo(bill) {
+      const type = bill.bill_type;
+      const local = paymentGateways[type]?.[currentLocation];
+      if (local) return local;
+      return paymentGateways[type]?.default || { url:'' };
+    }
 
-      function sortByPrice(desc) {
-        bills.sort((a,b)=>desc?b.amount-a.amount:a.amount-b.amount);
-        renderBills();
-      }
-      function sortByDue(asc) {
-        bills.sort((a,b)=>asc?new Date(a.due)-new Date(b.due):new Date(b.due)-new Date(a.due));
-        renderBills();
-      }
-      function resetSortButtons() {
-        [sortPriceAsc,sortPriceDesc,sortDueAsc,sortDueDesc].forEach(btn=>btn.classList.remove('active'));
-      }
+    // --- Sorting and Modal Logic ---
 
-      sortPriceAsc.addEventListener('click',()=>{
+    function openModalDialog() {
+      billModal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModalDialog() {
+      billModal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    function syncEmojiSelection(emoji) {
+      billIconInput.value = emoji;
+      emojiSelect.value = emoji;
+      Array.from(emojiDropdown.querySelectorAll('.emoji-option')).forEach(function (opt) {
+        opt.classList.toggle('is-selected', opt.dataset.emoji === emoji);
+      });
+    }
+
+    function editBill(id) {
+      const bill = bills.find(function (b) { return b.id === id; });
+      if (!bill) return;
+
+      editingBillId = id;
+      modalTitle.textContent = 'Edit Bill';
+
+      document.getElementById('bill-id').value           = bill.id;
+      document.getElementById('bill-type').value         = bill.bill_type;
+      document.getElementById('bill-name').value         = bill.bill_name;
+      document.getElementById('bill-amount').value       = bill.amount;
+      document.getElementById('bill-due').value          = bill.due_date;
+      document.getElementById('bill-payment-link').value = bill.payment_link || '';
+      document.getElementById('bill-notes').value        = bill.notes || '';
+      syncEmojiSelection(bill.icon_emoji || '💰');
+      saveBillBtn.textContent = 'Update Bill';
+      openModalDialog();
+    }
+
+    function addBill() {
+      editingBillId = null;
+      modalTitle.textContent = 'Add New Bill';
+      billForm.reset();
+      syncEmojiSelection('💰');
+      saveBillBtn.textContent = 'Add Bill';
+      openModalDialog();
+      const first = document.getElementById('bill-type');
+      if (first) first.focus();
+    }
+
+    function sortByPrice(desc) {
+      bills.sort((a, b) => desc ? b.amount - a.amount : a.amount - b.amount);
+      renderBills();
+    }
+    function sortByDue(asc) {
+      bills.sort((a, b) => asc ? new Date(a.due_date) - new Date(b.due_date) : new Date(b.due_date) - new Date(a.due_date));
+      renderBills();
+    }
+    function resetSortButtons() {
+      [sortPriceAsc, sortPriceDesc, sortDueAsc, sortDueDesc].forEach(btn => btn.classList.remove('active'));
+    }
+
+    // --- Consolidated Event Listeners & Global Navigation ---
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Reset sort buttons and apply default sort (Due Date Soonest)
+      resetSortButtons();
+      sortDueAsc.classList.add('active');
+
+      // UI Control Listeners
+      sortPriceAsc.addEventListener('click', () => {
         resetSortButtons(); sortPriceAsc.classList.add('active'); sortByPrice(false);
       });
-      sortPriceDesc.addEventListener('click',()=>{
+      sortPriceDesc.addEventListener('click', () => {
         resetSortButtons(); sortPriceDesc.classList.add('active'); sortByPrice(true);
       });
-      sortDueAsc.addEventListener('click',()=>{
+      sortDueAsc.addEventListener('click', () => {
         resetSortButtons(); sortDueAsc.classList.add('active'); sortByDue(true);
       });
-      sortDueDesc.addEventListener('click',()=>{
+      sortDueDesc.addEventListener('click', () => {
         resetSortButtons(); sortDueDesc.classList.add('active'); sortByDue(false);
       });
 
-      locationSelect.addEventListener('change',()=>{
+      locationSelect.addEventListener('change', () => {
         currentLocation = locationSelect.value;
         renderBills();
       });
       addBillBtn.addEventListener('click', addBill);
-      closeModal.addEventListener('click',()=>billModal.style.display='none');
-      cancelBill.addEventListener('click',()=>billModal.style.display='none');
+      document.getElementById('emptyCta').addEventListener('click', addBill);
+      closeModal.addEventListener('click', closeModalDialog);
+      cancelBill.addEventListener('click', closeModalDialog);
 
-      billForm.addEventListener('submit', e=>{
+      billForm.addEventListener('submit', e => {
         e.preventDefault();
+
+        const controls = [
+          document.getElementById('bill-type'),
+          document.getElementById('bill-name'),
+          document.getElementById('bill-amount'),
+          document.getElementById('bill-due')
+        ];
+        const valid = controls.map(PW.validateControl).every(Boolean);
+
+        const linkEl = document.getElementById('bill-payment-link');
+        const linkValue = linkEl.value.trim();
+        if (linkValue && !safeUrl(linkValue)) {
+          PW.toastWarning('Payment link must be a valid http(s) URL.');
+          return;
+        }
+        if (!valid) {
+          PW.toastWarning('Please fill in the required details.');
+          return;
+        }
+
         const data = {
-          id:          document.getElementById('bill-id').value,
-          type:        document.getElementById('bill-type').value,
-          name:        document.getElementById('bill-name').value,
-          amount:      document.getElementById('bill-amount').value,
-          due:         document.getElementById('bill-due').value,
-          paymentLink: document.getElementById('bill-payment-link').value,
-          notes:       document.getElementById('bill-notes').value,
-          icon:        document.getElementById('bill-icon').value
+          type: document.getElementById('bill-type').value,
+          name: document.getElementById('bill-name').value.trim(),
+          amount: document.getElementById('bill-amount').value,
+          due: document.getElementById('bill-due').value,
+          paymentLink: linkValue,
+          notes: document.getElementById('bill-notes').value.trim(),
+          icon: document.getElementById('bill-icon').value
         };
         saveBill(data);
       });
 
-      window.addEventListener('click', e=>{
-        if (e.target===billModal) billModal.style.display='none';
+      // Click on the backdrop closes the dialog
+      billModal.addEventListener('click', e => {
+        if (e.target === billModal) closeModalDialog();
       });
 
-      loadBills();
-      sortDueAsc.classList.add('active');
-      sortByDue(true);
+      // --- Emoji Picker Logic ---
+      emojiSelect.addEventListener('change', function () {
+        syncEmojiSelection(emojiSelect.value);
+      });
+      Array.from(emojiDropdown.querySelectorAll('.emoji-option')).forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          syncEmojiSelection(opt.dataset.emoji);
+        });
+      });
+
+      document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('newsletterEmail');
+        if (!PW.validateControl(email)) return;
+        PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
+        email.value = '';
+      });
     });
+
+    // --- Custom Init Function to control the flow ---
+    async function rechargeInit() {
+        // 1. Authenticate and load PFP/Nav
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return; // Authentication redirect handled by global nav
+
+        // 2. Load Bills ONLY if authenticated
+        await loadBills();
+    }
+
+    // --- REUSABLE GLOBAL NAVIGATION SCRIPT ---
+    const initializeGlobalNavigation = async () => {
+        const profilePicEl = document.getElementById('profilePicture');
+        const plusButton = document.querySelector('.plus-button');
+        const profileDropdown = document.querySelector('.profile-dropdown');
+        const logoutLink = document.getElementById('logoutLink');
+        const nameDisplayEl = document.getElementById('First'); // For Dashboard greeting
+
+        const { data: { user } } = await supabase.auth.getUser();
+
+        // 1. AUTHENTICATION CHECK & REDIRECT
+        if (!user) {
+            const path = window.location.pathname;
+            if (path.includes('dashboard') || path.includes('pf') || path.includes('BudgetTrack') || path.includes('recharge') || path.includes('wish') || path.includes('aspiration')) {
+                window.location.href = "Login.html";
+            }
+            return;
+        }
+
+        // 2. FETCH PROFILE DATA
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('first_name, avatar_base64')
+            .eq('id', user.id)
+            .single();
+
+        // 3. UPDATE UI (PFP & NAME)
+        if (profile) {
+            if (nameDisplayEl) {
+                nameDisplayEl.textContent = profile.first_name || 'User';
+            }
+
+            if (profilePicEl) {
+                if (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+                    profilePicEl.src = profile.avatar_base64;
+                } else {
+                    profilePicEl.src = 'PFP.png';
+                }
+            }
+        }
+
+        // 4. DROPDOWN & LOGOUT LOGIC
+        if (plusButton) {
+            plusButton.addEventListener('click', e => {
+                e.stopPropagation();
+                plusButton.classList.toggle('active');
+                profileDropdown?.classList.remove('active');
+            });
+        }
+
+        if (profileDropdown) {
+            profileDropdown.addEventListener('click', e => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('active');
+                plusButton?.classList.remove('active');
+            });
+        }
+
+        document.addEventListener('click', () => {
+            if (plusButton) plusButton.classList.remove('active');
+            if (profileDropdown) profileDropdown.classList.remove('active');
+        });
+
+        if (logoutLink) {
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = "Login.html";
+            });
+        }
+    };
+
+    // 5. SHRINK ON SCROLL (RETAINED)
+    window.addEventListener('scroll', function() {
+      var navbar = document.querySelector('.navbar');
+      if (!navbar) return;
+      if (window.scrollY > 50) {
+        navbar.classList.add('shrink');
+      } else {
+        navbar.classList.remove('shrink');
+      }
+    });
+
+    // Execute global navigation setup first, then let rechargeInit handle the rest
+    initializeGlobalNavigation();
+    document.addEventListener("DOMContentLoaded", rechargeInit);
   </script>
 </body>
-<!-- Footer Section -->
-<footer style="background-color: #0d0d0d; color: #f5f5f5; font-family: 'Poppins', sans-serif; padding: 50px 0 20px; border-top: 1px solid #b3003c;">
-  <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
-      
-      <!-- About Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          About PennyWise
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.
-        </p>
-        <div style="display: flex; gap: 15px;">
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-facebook"></i></a>
-          <a href="https://x.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-twitter"></i>
-          </a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;">
-            <i class="fab fa-instagram"></i>
-          </a>
-          <a href="#" style="color: #f5f5f5; font-size: 1.5rem; transition: color 0.3s ease;"><i class="fab fa-linkedin"></i></a>
-        </div>
-      </div>
-
-      <!-- Quick Links Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Quick Links
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 10px;"><a href="dashboard.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Home</a></li>
-          <li style="margin-bottom: 10px;"><a href="BudgetTrack.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Track Budget</a></li>
-          <li style="margin-bottom: 10px;"><a href="Recharge.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Recharge</a></li>
-          <li style="margin-bottom: 10px;"><a href="about.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">About Us</a></li>
-          <li style="margin-bottom: 10px;"><a href="login.html" style="color: #ddd; text-decoration: none; transition: color 0.3s ease; display: block;">Login/Signup</a></li>
-        </ul>
-      </div>
-
-      <!-- Contact Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Contact Us
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 15px; display: flex; align-items: flex-start;">
-            <i class="fas fa-map-marker-alt" style="color: #ff3366; margin-right: 10px; margin-top: 3px;"></i>
-            <span style="color: #ddd;">123 Financial Street, Money City, MC 12345</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-phone-alt" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">+91 0123456789</span>
-          </li>
-          <li style="margin-bottom: 15px; display: flex; align-items: center;">
-            <i class="fas fa-envelope" style="color: #ff3366; margin-right: 10px;"></i>
-            <span style="color: #ddd;">pennywisecorps@gmail.com</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Newsletter Column -->
-      <div>
-        <h3 style="color: #ff3366; font-size: 1.5rem; margin-bottom: 20px; position: relative; padding-bottom: 10px;">
-          Newsletter
-          <span style="position: absolute; bottom: 0; left: 0; width: 60px; height: 2px; background: #ff3366;"></span>
-        </h3>
-        <p style="color: #ddd; line-height: 1.6; margin-bottom: 20px;">
-          Subscribe to our newsletter for financial tips and updates.
-        </p>
-        <form style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
-          <input type="email" placeholder="Your email" 
-                 style="flex: 1; min-width: 200px; padding: 12px 15px; border: none; border-radius: 5px; font-family: 'Poppins', sans-serif;">
-          <button type="submit" 
-                  style="background-color: #ff3366; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;">
-            <i class="fas fa-paper-plane"></i>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Copyright -->
-    <div style="border-top: 1px solid #333; padding-top: 30px; text-align: center;">
-      <p style="color: #aaa; margin: 0 0 10px;">
-        &copy; 2025 PennyWise. All Rights Reserved.
-      </p>
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;">
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Privacy Policy</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Terms of Service</a>
-        <a href="#" style="color: #aaa; text-decoration: none; transition: color 0.3s ease;">Sitemap</a>
-      </div>
-    </div>
-
-  </div>
-</footer>
-
 </html>

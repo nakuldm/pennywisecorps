@@ -3,148 +3,397 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Profile</title>
+    <meta name="description" content="Update your PennyWise profile picture and monthly salary.">
+    <title>Your Profile | PennyWise</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+
     <style>
-        :root {
-            --primary-color: #ff3366;
-            --secondary-color: #d4004e;
-            --accent-color: #ff3366;
-            --dark-color: #121212;
-            --light-color: #f8f8f8;
-            --border-radius: 12px;
-            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        /* ======================================================================
+           PROFILE — page-specific styles.
+           Shared primitives live in components.css.
+           ====================================================================== */
+        body {
+            background-color: var(--surface-base);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text-primary);
+            padding: var(--space-6);
+            font-family: var(--font-sans);
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: var(--dark-color); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; color: var(--light-color); padding: 20px; }
-        .logo-container { margin-bottom: 20px; text-align: center; }
+
+        .logo-container {
+            margin-bottom: var(--space-5);
+            text-align: center;
+        }
+
         .logo-container a { display: inline-block; }
-        .logo { height: 90px; width: auto; cursor: pointer; }
-        .profile-container { background-color: rgba(30,30,30,0.95); border-radius: var(--border-radius); box-shadow: var(--box-shadow); padding: 40px; width: 100%; max-width: 500px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
-        h1 { color: var(--primary-color); margin-bottom: 30px; font-size: 28px; font-weight: 600; }
-        .profile-picture-container { position: relative; width: 140px; height: 140px; margin: 0 auto 30px; cursor: pointer; }
-        .profile-picture { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-color); background-color: var(--dark-color); }
-        .upload-icon { position: absolute; bottom: 5px; right: 5px; background-color: var(--primary-color); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+        .logo {
+            height: 82px;
+            width: auto;
+            cursor: pointer;
+            transition: transform var(--transition-base), opacity var(--transition-base);
+        }
+
+        .logo:hover {
+            transform: scale(1.04);
+            opacity: 0.9;
+        }
+
+        .profile-container {
+            background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-8);
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+            animation: pw-slide-up var(--transition-slow) both;
+        }
+
+        h1 {
+            color: var(--color-primary);
+            margin-bottom: var(--space-6);
+            font-size: clamp(1.5rem, 4vw, 1.9rem);
+            font-weight: var(--font-semibold);
+            letter-spacing: var(--tracking-tight);
+        }
+
+        /* ---------- Profile picture ---------- */
+        .profile-picture-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto var(--space-2);
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .profile-picture-container:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px var(--color-primary-focus);
+        }
+
+        .profile-picture {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--color-primary);
+            background-color: var(--surface-raised);
+            display: block;
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+        }
+
+        .profile-picture-container:hover .profile-picture {
+            transform: scale(1.04);
+            box-shadow: var(--shadow-primary-md);
+        }
+
+        .upload-icon {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-primary-sm);
+            border: 2px solid var(--surface-card);
+        }
+
         #profile-upload { display: none; }
-        .profile-info { text-align: left; margin-bottom: 25px; }
-        .profile-item { margin-bottom: 20px; }
-        .profile-label { font-weight: 500; color: var(--primary-color); font-size: 15px; margin-bottom: 5px; }
-        .profile-value { background-color: rgba(40,40,40,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--border-radius); padding: 12px 16px; font-size: 16px; }
-        .editable-value { background-color: rgba(50,50,50,0.8); }
-        #salary { width: 100%; padding: 12px 16px; background-color: rgba(50,50,50,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--border-radius); font-size: 16px; color: var(--light-color); }
-        #salary:focus { outline: none; border-color: var(--primary-color); }
-        .continue-btn { background-color: var(--primary-color); color: white; border: none; padding: 16px; width: 100%; border-radius: var(--border-radius); font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 20px; }
-        .continue-btn:hover { background-color: var(--secondary-color); }
-        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--primary-color); color: white; padding: 12px 24px; border-radius: var(--border-radius); box-shadow: var(--box-shadow); opacity: 0; transition: opacity 0.3s; z-index: 1000; }
-        .toast.show { opacity: 1; }
+
+        .upload-hint {
+            font-size: var(--text-xs);
+            color: var(--text-faint);
+            margin-bottom: var(--space-6);
+        }
+
+        /* ---------- Profile info ---------- */
+        .profile-info {
+            text-align: left;
+            margin-bottom: var(--space-5);
+        }
+
+        .profile-item {
+            margin-bottom: var(--space-5);
+        }
+
+        .profile-label {
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-2);
+            display: block;
+        }
+
+        .profile-value {
+            background-color: var(--surface-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: var(--space-3) var(--space-4);
+            font-size: var(--text-base);
+            color: var(--text-primary);
+        }
+
+        #salary {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            background-color: var(--surface-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+            color: var(--text-primary);
+            font-family: inherit;
+            min-height: 46px;
+            transition: border-color var(--transition-fast), background-color var(--transition-fast),
+                box-shadow var(--transition-fast);
+        }
+
+        #salary:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background-color: var(--surface-input-focus);
+            box-shadow: 0 0 0 3px var(--color-primary-focus);
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+            color: #ffffff;
+            border: none;
+            padding: var(--space-4);
+            width: 100%;
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+                background var(--transition-fast);
+            margin-top: var(--space-4);
+            min-height: var(--touch-target);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            box-shadow: var(--shadow-primary-sm);
+        }
+
+        .continue-btn:hover {
+            background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-primary-md);
+        }
+
+        .continue-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 480px) {
+            .profile-container {
+                padding: var(--space-5) var(--space-4);
+            }
+        }
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <div class="logo-container">
-        <a href="dashboard.html"><img src="logo.png" alt="Logo" class="logo"></a>
+        <a href="dashboard.html" aria-label="PennyWise home">
+            <img src="logo.png" alt="PennyWise logo" class="logo">
+        </a>
     </div>
-    <div class="profile-container">
+
+    <main class="profile-container" id="main-content">
         <h1>Your Profile</h1>
-        <div class="profile-picture-container" id="profile-picture-container">
-            <img src="PFP.png" alt="Profile Picture" class="profile-picture" id="profile-picture">
-            <div class="upload-icon">+</div>
-            <input type="file" id="profile-upload" accept="image/*">
-        </div>
-        
+
+        <button type="button" class="profile-picture-container" id="profile-picture-container"
+                aria-label="Upload a new profile picture">
+            <img src="PFP.png" alt="Profile picture" class="profile-picture" id="profile-picture">
+            <span class="upload-icon" aria-hidden="true">+</span>
+        </button>
+        <input type="file" id="profile-upload" accept="image/*">
+        <p class="upload-hint">Tap the photo to upload a new one (max 2&nbsp;MB)</p>
+
         <div class="profile-info">
             <div class="profile-item">
-                <div class="profile-label">Name</div>
-                <div class="profile-value" id="name-display"></div>
+                <span class="profile-label">Name</span>
+                <div class="profile-value" id="name-display">—</div>
             </div>
-              
-            <div class="profile-item">
-                <div class="profile-label">Monthly Salary (₹)</div>
-                <input type="number" id="salary" name="salary" min="0">
+
+            <div class="profile-item pw-field">
+                <label class="profile-label" for="salary">Monthly Salary (₹)</label>
+                <input type="number" id="salary" name="salary" min="0" step="0.01"
+                       inputmode="decimal" placeholder="e.g. 50000"
+                       data-pw-type="number" data-pw-min="0"
+                       data-pw-message="Enter a valid salary amount.">
+                <span class="pw-error-text" id="salary-error"></span>
             </div>
         </div>
-        
-        <button class="continue-btn" id="continue-btn">Back to Dashboard</button>
-    </div>
 
-    <div class="toast" id="toast"></div>
+        <button type="button" class="continue-btn" id="continue-btn">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
+        </button>
+    </main>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/pw-ui.js"></script>
 
     <script>
-        // Load user data
-        document.addEventListener('DOMContentLoaded', function() {
-            // Get elements
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let userId = null;
+
+        // --- Supabase Data Loading ---
+        async function loadProfileData() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                window.location.href = "Login.html";
+                return;
+            }
+            userId = user.id;
+
+            // Fetch name, salary, and PFP from the 'profiles' table
+            const { data: profile, error } = await supabase
+                .from('profiles')
+                .select('first_name, salary, avatar_base64')
+                .eq('id', userId)
+                .single();
+
+            if (error && error.code !== 'PGRST116') {
+                console.error("Error loading profile:", error.message);
+                PW.toastError('Error loading profile data.');
+                return;
+            }
+
             const profilePicture = document.getElementById('profile-picture');
-            const profileUpload = document.getElementById('profile-upload');
             const nameDisplay = document.getElementById('name-display');
             const salaryInput = document.getElementById('salary');
+
+            // Set Name
+            nameDisplay.textContent = profile?.first_name || 'User';
+
+            // Set Salary
+            salaryInput.value = profile?.salary ?? '';
+
+            // Display profile picture
+            if (profile?.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+                profilePicture.src = profile.avatar_base64;
+            } else {
+                profilePicture.src = 'PFP.png'; // Fallback to default
+            }
+        }
+
+        // --- Supabase Data Saving (Salary) ---
+        async function saveSalary(newSalary) {
+            if (!userId) {
+                PW.toastError("User not authenticated.");
+                return;
+            }
+
+            const value = parseFloat(newSalary);
+            if (!isFinite(value) || value < 0) {
+                PW.toastError('Please enter a valid salary amount.');
+                return;
+            }
+
+            const { error } = await supabase
+                .from('profiles')
+                .update({ salary: value })
+                .eq('id', userId);
+
+            if (error) {
+                console.error("Error saving salary:", error.message);
+                PW.toastError('Error saving salary!');
+            } else {
+                PW.toastSuccess('Salary updated!');
+            }
+        }
+
+        // --- Supabase Data Saving (Profile Picture) ---
+        async function saveProfilePicture(base64Image) {
+            if (!userId) {
+                PW.toastError("User not authenticated.");
+                return;
+            }
+
+            const { error } = await supabase
+                .from('profiles')
+                .update({ avatar_base64: base64Image })
+                .eq('id', userId);
+
+            if (error) {
+                console.error("Error saving PFP:", error.message);
+                PW.toastError('Error saving profile picture!');
+            } else {
+                PW.toastSuccess('Profile picture updated!');
+            }
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const profilePicture = document.getElementById('profile-picture');
+            const profileUpload = document.getElementById('profile-upload');
+            const salaryInput = document.getElementById('salary');
             const continueBtn = document.getElementById('continue-btn');
-            const toast = document.getElementById('toast');
-
-            // Show toast message
-            function showToast(message) {
-                toast.textContent = message;
-                toast.classList.add('show');
-                setTimeout(() => toast.classList.remove('show'), 3000);
-            }
-
-            // Load profile data
-            function loadProfileData() {
-                // Get name from signup data
-                const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
-const firstName = userInfo.firstName || 'User';
-                nameDisplay.textContent = firstName;
-                
-                // Get profile data
-                const savedProfileData = JSON.parse(localStorage.getItem('profileData') || '{}');
-                
-                // Display profile picture if exists
-                if (savedProfileData.profilePicture) {
-                    profilePicture.src = savedProfileData.profilePicture;
-                }
-                
-                // Set salary value
-                salaryInput.value = savedProfileData.salary || '';
-            }
+            const pictureContainer = document.getElementById('profile-picture-container');
 
             // Handle profile picture upload
             profileUpload.addEventListener('change', function(e) {
                 const file = e.target.files[0];
                 if (!file) return;
 
-                // Validate image
                 if (!file.type.match('image.*')) {
-                    showToast('Please select an image file (JPEG, PNG, etc.)');
+                    PW.toastWarning('Please select an image file (JPEG, PNG, etc.)');
+                    e.target.value = '';
                     return;
                 }
 
-                // Check file size (max 2MB)
                 if (file.size > 2 * 1024 * 1024) {
-                    showToast('Image size should be less than 2MB');
+                    PW.toastWarning('Image size should be less than 2MB');
+                    e.target.value = '';
                     return;
                 }
 
                 const reader = new FileReader();
-                reader.onload = function(evt) {
+                reader.onload = async function(evt) {
+                    const base64 = evt.target.result;
                     // Update profile picture display
-                    profilePicture.src = evt.target.result;
-                    
-                    // Save to localStorage
-                    const profileData = JSON.parse(localStorage.getItem('profileData') || '{}');
-                    profileData.profilePicture = evt.target.result;
-                    localStorage.setItem('profileData', JSON.stringify(profileData));
-                    
-                    showToast('Profile picture updated!');
+                    profilePicture.src = base64;
+
+                    // Save to Supabase
+                    await saveProfilePicture(base64);
                 };
                 reader.readAsDataURL(file);
             });
 
             // Save salary when changed
             salaryInput.addEventListener('change', function() {
-                const profileData = JSON.parse(localStorage.getItem('profileData') || '{}');
-                profileData.salary = this.value;
-                localStorage.setItem('profileData', JSON.stringify(profileData));
-                showToast('Salary updated!');
+                if (!PW.validateControl(this)) return;
+                saveSalary(this.value);
             });
 
             // Continue button
@@ -152,8 +401,8 @@ const firstName = userInfo.firstName || 'User';
                 window.location.href = 'dashboard.html';
             });
 
-            // Initialize click handler for profile picture container
-            document.getElementById('profile-picture-container').addEventListener('click', () => {
+            // Click / keyboard activation for the profile picture upload
+            pictureContainer.addEventListener('click', function() {
                 profileUpload.click();
             });
 

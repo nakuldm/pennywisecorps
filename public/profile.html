@@ -3,167 +3,517 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Complete Your Profile</title>
+    <meta name="description" content="Complete your PennyWise profile to unlock budgeting, goals and insights.">
+    <title>Complete Your Profile | PennyWise</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Flatpickr Dark Theme -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+
     <style>
-        :root {
-            --primary-color: #ff3366;
-            --secondary-color: #d4004e;
-            --accent-color: #ff3366;
-            --dark-color: #121212;
-            --light-color: #f8f8f8;
-            --border-radius: 12px;
-            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        /* ======================================================================
+           COMPLETE YOUR PROFILE — page-specific styles.
+           Shared primitives live in components.css.
+           ====================================================================== */
+        body {
+            background-color: var(--surface-base);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text-primary);
+            padding: var(--space-6);
+            font-family: var(--font-sans);
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: var(--dark-color); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; color: var(--light-color); padding: 20px; }
-        .logo-container { margin-bottom: 20px; text-align: center; }
+
+        .logo-container {
+            margin-bottom: var(--space-5);
+            text-align: center;
+        }
+
         .logo-container a { display: inline-block; }
-        .logo { height: 90px; width: auto; cursor: pointer; }
-        .profile-container { background-color: rgba(30,30,30,0.95); border-radius: var(--border-radius); box-shadow: var(--box-shadow); padding: 40px; width: 100%; max-width: 500px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
-        #greeting { color: var(--primary-color); font-size: 18px; margin-bottom: 20px; }
-        h1 { color: var(--primary-color); margin-bottom: 30px; font-size: 28px; font-weight: 600; }
-        .profile-picture-container { position: relative; width: 140px; height: 140px; margin: 0 auto 30px; cursor: pointer; }
-        .profile-picture { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-color); background-color: var(--dark-color); }
-        .upload-icon { position: absolute; bottom: 5px; right: 5px; background-color: var(--primary-color); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+        .logo {
+            height: 82px;
+            width: auto;
+            cursor: pointer;
+            transition: transform var(--transition-base), opacity var(--transition-base);
+        }
+
+        .logo:hover {
+            transform: scale(1.04);
+            opacity: 0.9;
+        }
+
+        .profile-container {
+            background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-8);
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+            animation: pw-slide-up var(--transition-slow) both;
+        }
+
+        #greeting {
+            color: var(--color-success-text);
+            font-size: var(--text-lg);
+            margin-bottom: var(--space-2);
+            font-weight: var(--font-medium);
+        }
+
+        h1 {
+            color: var(--color-primary);
+            margin-bottom: var(--space-6);
+            font-size: clamp(1.5rem, 4vw, 1.9rem);
+            font-weight: var(--font-semibold);
+            letter-spacing: var(--tracking-tight);
+        }
+
+        /* ---------- Profile picture ---------- */
+        .profile-picture-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto var(--space-2);
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .profile-picture-container:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px var(--color-primary-focus);
+        }
+
+        .profile-picture {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--color-primary);
+            background-color: var(--surface-raised);
+            display: block;
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+        }
+
+        .profile-picture-container:hover .profile-picture {
+            transform: scale(1.04);
+            box-shadow: var(--shadow-primary-md);
+        }
+
+        .upload-icon {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-primary-sm);
+            border: 2px solid var(--surface-card);
+        }
+
         #profile-upload { display: none; }
-        .form-group { margin-bottom: 25px; text-align: left; }
-        label { display: block; margin-bottom: 10px; font-weight: 500; color: var(--primary-color); font-size: 15px; }
-        input, select { width: 100%; padding: 14px 18px; background-color: rgba(40,40,40,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--border-radius); font-size: 16px; transition: all 0.2s; color: var(--light-color); }
-        input:focus, select:focus { outline: none; border-color: var(--primary-color); background-color: rgba(50,50,50,0.8); }
-        .gender-options { display: flex; gap: 15px; margin-top: 10px; }
-        .gender-option { flex: 1; }
-        .gender-option input { display: none; }
-        .gender-option label { display: block; padding: 14px; background-color: rgba(40,40,40,0.8); border-radius: var(--border-radius); text-align: center; cursor: pointer; transition: all 0.2s; color: var(--light-color); border:1px solid rgba(255,255,255,0.1); }
-        .gender-option input:checked + label { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
-        .continue-btn { background-color: var(--primary-color); color: white; border: none; padding: 16px; width: 100%; border-radius: var(--border-radius); font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 20px; }
-        .continue-btn:hover { background-color: var(--secondary-color); }
+
+        .upload-hint {
+            font-size: var(--text-xs);
+            color: var(--text-faint);
+            margin-bottom: var(--space-6);
+        }
+
+        /* ---------- Form ---------- */
+        .form-group {
+            margin-bottom: var(--space-5);
+            text-align: left;
+        }
+
+        .form-group > label {
+            display: block;
+            margin-bottom: var(--space-2);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            background-color: var(--surface-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+            font-family: inherit;
+            transition: border-color var(--transition-fast), background-color var(--transition-fast),
+                box-shadow var(--transition-fast);
+            color: var(--text-primary);
+            min-height: 46px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background-color: var(--surface-input-focus);
+            box-shadow: 0 0 0 3px var(--color-primary-focus);
+        }
+
+        /* ---------- Gender radio group ---------- */
+        .gender-options {
+            display: flex;
+            gap: var(--space-3);
+            margin-top: var(--space-2);
+        }
+
+        .gender-option {
+            flex: 1;
+        }
+
+        .gender-option input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .gender-option label {
+            display: block;
+            padding: var(--space-3);
+            background-color: var(--surface-input);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            font-weight: var(--font-medium);
+            font-size: var(--text-base);
+        }
+
+        .gender-option label:hover {
+            border-color: var(--border-primary);
+            background: var(--color-primary-soft-sm);
+        }
+
+        .gender-option input:focus-visible + label {
+            box-shadow: 0 0 0 3px var(--color-primary-focus);
+        }
+
+        .gender-option input:checked + label {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+            color: #ffffff;
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-primary-sm);
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
+            color: #ffffff;
+            border: none;
+            padding: var(--space-4);
+            width: 100%;
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+                background var(--transition-fast);
+            margin-top: var(--space-5);
+            min-height: var(--touch-target);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            box-shadow: var(--shadow-primary-sm);
+        }
+
+        .continue-btn:hover {
+            background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-primary-md);
+        }
+
+        .continue-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 480px) {
+            .profile-container {
+                padding: var(--space-5) var(--space-4);
+            }
+
+            .gender-options {
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <div class="logo-container">
-        <a href="SignUp.html"><img src="logo.png" alt="Logo" class="logo"></a>
+        <a href="SignUp.html" aria-label="PennyWise sign up">
+            <img src="logo.png" alt="PennyWise logo" class="logo">
+        </a>
     </div>
-    <div class="profile-container">
+
+    <main class="profile-container" id="main-content">
         <div id="greeting">Hello, Guest!</div>
         <h1>Complete Your Profile</h1>
-        <div class="profile-picture-container" id="profile-picture-container">
-            <img src="PFP.png" alt="Profile Picture" class="profile-picture" id="profile-picture">
-            <div class="upload-icon">+</div>
-            <input type="file" id="profile-upload" accept="image/*">
-        </div>
-        <div class="form-group">
-            <label for="gender">Gender</label>
-            <div class="gender-options">
-                <div class="gender-option">
-                    <input type="radio" id="male" name="gender" value="male">
-                    <label for="male">Male</label>
-                </div>
-                <div class="gender-option">
-                    <input type="radio" id="female" name="gender" value="female">
-                    <label for="female">Female</label>
-                </div>
-                <div class="gender-option">
-                    <input type="radio" id="other" name="gender" value="other">
-                    <label for="other">Other</label>
-                </div>
+
+        <button type="button" class="profile-picture-container" id="profile-picture-container"
+                aria-label="Upload a new profile picture">
+            <img src="PFP.png" alt="Profile picture" class="profile-picture" id="profile-picture">
+            <span class="upload-icon" aria-hidden="true">+</span>
+        </button>
+        <input type="file" id="profile-upload" accept="image/*">
+        <p class="upload-hint">Tap the photo to upload a new one (max 2&nbsp;MB)</p>
+
+        <form id="profileForm" novalidate>
+            <div class="form-group">
+                <fieldset style="border:none;padding:0;margin:0;">
+                    <legend class="sr-only">Gender</legend>
+                    <label id="genderLabel" style="display:block;margin-bottom:var(--space-2);font-weight:var(--font-medium);color:var(--text-secondary);font-size:var(--text-sm);">Gender</label>
+                    <div class="gender-options" role="radiogroup" aria-labelledby="genderLabel">
+                        <div class="gender-option">
+                            <input type="radio" id="male" name="gender" value="male">
+                            <label for="male">Male</label>
+                        </div>
+                        <div class="gender-option">
+                            <input type="radio" id="female" name="gender" value="female">
+                            <label for="female">Female</label>
+                        </div>
+                        <div class="gender-option">
+                            <input type="radio" id="other" name="gender" value="other">
+                            <label for="other">Other</label>
+                        </div>
+                    </div>
+                </fieldset>
             </div>
-        </div>
-        <div class="form-group">
-            <label for="dob">Date of Birth</label>
-            <input type="text" id="dob" name="dob" placeholder="YYYY-MM-DD" readonly>
-        </div>
-        <div class="form-group">
-            <label for="occupation">Occupation</label>
-            <input type="text" id="occupation" name="occupation" placeholder="e.g. Software Engineer">
-        </div>
-        <div class="form-group">
-            <label for="organization">Organization/Institution</label>
-            <input type="text" id="organization" name="organization" placeholder="e.g. ABC Corporation">
-        </div>
-        <div class="form-group">
-            <label for="salary">Monthly Salary (₹)</label>
-            <input type="number" id="salary" name="salary" placeholder="e.g. 50000" min="0">
-        </div>
-        <button class="continue-btn" id="continue-btn">Continue</button>
-    </div>
-    <!-- Flatpickr JS -->
+
+            <div class="form-group pw-field">
+                <label for="dob">Date of Birth</label>
+                <input type="text" id="dob" name="dob" placeholder="YYYY-MM-DD" readonly
+                       data-pw-required="true" data-pw-message="Pick your date of birth.">
+                <span class="pw-error-text" id="dob-error"></span>
+            </div>
+
+            <div class="form-group pw-field">
+                <label for="occupation">Occupation</label>
+                <input type="text" id="occupation" name="occupation" placeholder="e.g. Software Engineer"
+                       data-pw-required="true" data-pw-message="Enter your occupation.">
+                <span class="pw-error-text" id="occupation-error"></span>
+            </div>
+
+            <div class="form-group pw-field">
+                <label for="organization">Organization / Institution</label>
+                <input type="text" id="organization" name="organization" placeholder="e.g. ABC Corporation"
+                       data-pw-required="true" data-pw-message="Enter your organization.">
+                <span class="pw-error-text" id="organization-error"></span>
+            </div>
+
+            <div class="form-group pw-field">
+                <label for="salary">Monthly Salary (₹)</label>
+                <input type="number" id="salary" name="salary" placeholder="e.g. 50000" min="1" step="0.01"
+                       inputmode="decimal" data-pw-required="true" data-pw-type="number" data-pw-min="1"
+                       data-pw-message="Enter a monthly salary greater than zero.">
+                <span class="pw-error-text" id="salary-error"></span>
+            </div>
+
+            <button type="submit" class="continue-btn" id="continue-btn">
+                Continue <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+    </main>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
-        // Display first name from SignUp
-        const firstName = localStorage.getItem('firstName') || 'Guest';
-        document.getElementById('greeting').textContent = `Hello, ${firstName}!`;
-        
-        // Check if there's saved profile data and pre-fill the form
-        const savedProfileData = localStorage.getItem('profileData');
-        if (savedProfileData) {
-            const profileData = JSON.parse(savedProfileData);
-            if (profileData.gender) document.querySelector(`input[name="gender"][value="${profileData.gender}"]`).checked = true;
-            if (profileData.dob) document.getElementById('dob').value = profileData.dob;
-            if (profileData.occupation) document.getElementById('occupation').value = profileData.occupation;
-            if (profileData.organization) document.getElementById('organization').value = profileData.organization;
-            if (profileData.salary) document.getElementById('salary').value = profileData.salary;
-            if (profileData.profilePicture) {
-                document.getElementById('profile-picture').src = profileData.profilePicture;
-            }
-        }
-        
-        // Init date picker
-        flatpickr("#dob", { dateFormat: "Y-m-d", theme: "dark", disableMobile: true });
-        
-        // Profile picture upload
-        const profileUpload = document.getElementById('profile-upload');
-        const profilePicture = document.getElementById('profile-picture');
-        document.getElementById('profile-picture-container').addEventListener('click', () => profileUpload.click());
-        
-        profileUpload.addEventListener('change', e => {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = evt => {
-                    profilePicture.src = evt.target.result;
-                    // Save the image data to localStorage immediately when uploaded
-                    const profileData = JSON.parse(localStorage.getItem('profileData') || '{}');
-                    profileData.profilePicture = evt.target.result;
-                    localStorage.setItem('profileData', JSON.stringify(profileData));
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-        
-        // Continue button
-        document.getElementById('continue-btn').addEventListener('click', () => {
-            const occupation = document.getElementById('occupation').value.trim();
-            const organization = document.getElementById('organization').value.trim();
-            const salary = document.getElementById('salary').value;
-            const gender = document.querySelector('input[name="gender"]:checked')?.value;
-            const dob = document.getElementById('dob').value;
-            const profilePicture = document.getElementById('profile-picture').src;
-            
-            if (!gender) { alert('Please select your gender'); return; }
-            if (!dob) { alert('Please select your date of birth'); return; }
-            if (!occupation) { alert('Please enter your occupation'); return; }
-            if (!organization) { alert('Please enter your organization/institution'); return; }
-            if (!salary || isNaN(salary)) { alert('Please enter a valid monthly salary'); return; }
-            
-            // Save all data including profile picture to localStorage
-            const profileData = {
-                gender,
-                dob,
-                occupation,
-                organization,
-                salary: parseFloat(salary),
-                profilePicture: profilePicture // This will be either the default or the uploaded image
-            };
-            
-            localStorage.setItem('profileData', JSON.stringify(profileData));
-            window.location.href = 'dashboard.html';
-        });
-    </script>
+    <script src="js/pw-ui.js"></script>
+
+<script>
+  const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // === Init: check if user logged in, then load profile ===
+  async function init() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      window.location.href = "Login.html";
+      return;
+    }
+
+    // Load profile from DB
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('first_name, username, gender, dob, occupation, organization, salary, avatar_base64')
+      .eq('id', user.id)
+      .single();
+
+    if (error && error.code !== 'PGRST116') { // PGRST116 means no rows found (new user)
+      console.error("Error loading profile:", error.message);
+    }
+
+    if (profile) {
+      // Prefill fields if data exists
+      if (profile.gender) {
+        const genderEl = document.querySelector('input[name="gender"][value="' + profile.gender + '"]');
+        if (genderEl) genderEl.checked = true;
+      }
+      if (profile.dob) document.getElementById("dob").value = profile.dob;
+      if (profile.occupation) document.getElementById("occupation").value = profile.occupation;
+      if (profile.organization) document.getElementById("organization").value = profile.organization;
+      if (profile.salary) document.getElementById("salary").value = profile.salary;
+
+      // Update PFP only if a valid base64 string exists (not the default 'PFP.png')
+      if (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png') {
+        document.getElementById("profile-picture").src = profile.avatar_base64;
+      }
+
+      // Set greeting from DB data
+      if (profile.first_name) {
+        document.getElementById("greeting").textContent = 'Hi, ' + profile.first_name + '!';
+      } else if (profile.username) {
+        document.getElementById("greeting").textContent = 'Hi, ' + profile.username + '!';
+      }
+    } else {
+        // Fallback for a new user who just signed up but has no full profile data yet
+        document.getElementById("greeting").textContent = 'Hello! Please complete your profile.';
+    }
+  }
+
+  // === Avatar upload ===
+  const profileUpload = document.getElementById('profile-upload');
+  const profilePicture = document.getElementById('profile-picture');
+
+  document.getElementById('profile-picture-container')
+    .addEventListener('click', () => profileUpload.click());
+
+  profileUpload.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.match('image.*')) {
+      PW.toastWarning('Please select an image file (JPEG, PNG, etc.)');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      PW.toastWarning('Image size should be less than 2MB');
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      const base64 = evt.target.result;
+      profilePicture.src = base64;
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({ avatar_base64: base64 })
+        .eq('id', user.id);
+
+      if (error) {
+        PW.toastError("Error saving avatar: " + error.message);
+      } else {
+        PW.toastSuccess('Profile picture updated!');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // === Continue button (save profile) ===
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('continue-btn');
+
+    const gender       = document.querySelector('input[name="gender"]:checked')?.value;
+    const dob          = document.getElementById('dob').value;
+    const occupation   = document.getElementById('occupation').value.trim();
+    const organization = document.getElementById('organization').value.trim();
+    const salaryRaw    = document.getElementById('salary').value;
+    const salary       = Number(salaryRaw);
+
+    const controls = [
+      document.getElementById('dob'),
+      document.getElementById('occupation'),
+      document.getElementById('organization'),
+      document.getElementById('salary')
+    ];
+    const valid = controls.map(PW.validateControl).every(Boolean);
+
+    if (!gender) {
+      PW.toastWarning('Please select your gender.');
+      return;
+    }
+    if (!valid || !dob || !occupation || !organization || !salary || salary <= 0) {
+      PW.toastWarning('Please fill all fields correctly.');
+      return;
+    }
+
+    // Check if the source is the default image, if so, save the default string.
+    // Otherwise, save the base64 data.
+    const currentSrc   = document.getElementById('profile-picture').src;
+    const avatarBase64 = currentSrc.includes('PFP.png') ? 'PFP.png' : currentSrc;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      window.location.href = "Login.html";
+      return;
+    }
+
+    PW.setLoading(btn, true);
+
+    // Note: We use upsert here to ensure we don't accidentally overwrite first_name/last_name from signup
+    const { error } = await supabase.from('profiles').upsert({
+      id: user.id,
+      gender, dob, occupation, organization, salary,
+      avatar_base64: avatarBase64
+    }, { onConflict: 'id' }); // onConflict: 'id' ensures it updates the existing row
+
+    PW.setLoading(btn, false);
+
+    if (error) {
+      PW.toastError("Error saving profile: " + error.message);
+      return;
+    }
+
+    PW.toastSuccess('Profile saved. Welcome to PennyWise!');
+    setTimeout(function () { window.location.href = "dashboard.html"; }, 600);
+  });
+
+  // Turn the DOB field into a date picker
+  flatpickr("#dob", {
+    dateFormat: "Y-m-d",   // matches the placeholder YYYY-MM-DD
+    maxDate: "today",      // no future DOBs
+    disableMobile: true,   // force Flatpickr on mobile (not native picker)
+    allowInput: false      // keep it picker-only; the input is readonly
+  });
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
 </body>
 </html>
